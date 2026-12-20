@@ -5,6 +5,7 @@ using System.Text.Json;
 using PCTune.Core.Health;
 using PCTune.Core.Monitoring;
 using PCTune.Core.Privileged;
+using PCTune.Core.Profiles;
 using PCTune.Sensors;
 using PCTune.Service;
 
@@ -12,6 +13,11 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddWindowsService(o => o.ServiceName = "PCTune Service");
 builder.Logging.AddProvider(new FileLoggerProvider());
 builder.Services.AddSingleton<SensorCache>();
+builder.Services.AddSingleton(_ =>
+{
+    ServiceSecurity.SecureDataDirectory(Path.GetDirectoryName(ChangeJournal.MachinePath)!);
+    return new MachineChanges(new ChangeJournal(ChangeJournal.MachinePath));
+});
 builder.Services.AddHostedService<PipeServer>();
 var host = builder.Build();
 
@@ -61,10 +67,10 @@ internal sealed class SensorCache(ILogger<SensorCache> logger) : IDisposable
 
 /// <summary>
 /// Named pipe local. Solo acepta comandos de la lista cerrada (<see cref="SensorPipe.AllowedCommands"/>;
-/// las acciones de <see cref="PrivilegedAction"/> se añadirán en la etapa 5). Rechaza todo lo demás
+/// y las acciones de <see cref="PrivilegedAction"/> mediante <see cref="MachineChanges"/>). Rechaza todo lo demás
 /// y no acepta conexiones por red.
 /// </summary>
-internal sealed class PipeServer(SensorCache sensors, ILogger<PipeServer> logger) : BackgroundService
+internal sealed class PipeServer(SensorCache sensors, MachineChanges changes, ILogger<PipeServer> logger) : BackgroundService
 {
     private const int MaxClients = 8;
 
@@ -106,6 +112,11 @@ internal sealed class PipeServer(SensorCache sensors, ILogger<PipeServer> logger
                 var line = await reader.ReadLineAsync(ct);
                 if (line is null) break;
                 line = line.Trim();
+                if (line.StartsWith('{'))
+                {
+                    await writer.WriteLineAsync(HandleChange(pipe, line));
+                    continue;
+                }
                 if (line.Length > SensorPipe.MaxRequestLength || !SensorPipe.AllowedCommands.Contains(line))
                 {
                     logger.LogWarning("Comando rechazado (no está en la lista cerrada).");
@@ -122,6 +133,29 @@ internal sealed class PipeServer(SensorCache sensors, ILogger<PipeServer> logger
         {
             // cliente desconectado
         }
+    }
+
+    /// <summary>Peticiones de cambio (JSON): solo cuentas administradoras y solo la lista cerrada de MachineChanges.</summary>
+    private string HandleChange(NamedPipeServerStream pipe, string line)
+    {
+        ServiceResponse response;
+        if (line.Length > SensorPipe.MaxChangeRequestLength)
+            response = new ServiceResponse(false, "Petición demasiado larga.");
+        else if (ServiceSecurity.ClientIsAdministratorAccount(pipe) is { Ok: false } check)
+        {
+            logger.LogWarning("Cambio rechazado: {Reason}", check.Reason);
+            response = new ServiceResponse(false, "Tu usuario de Windows no es administrador: solo una cuenta de administrador puede cambiar ajustes del sistema (no hace falta abrir PCTune como administrador).");
+        }
+        else
+        {
+            ServiceRequest? request = null;
+            try { request = JsonSerializer.Deserialize<ServiceRequest>(line, SensorPipe.Json); }
+            catch (JsonException) { }
+            response = request is null ? new ServiceResponse(false, "Petición no válida.") : changes.Handle(request);
+            logger.LogInformation("Cambio {Command} {Tweak} {Target}: {Result}", request?.Command, request?.Tweak, request?.Target,
+                response.Ok ? "aplicado" : "rechazado (" + response.Error + ")");
+        }
+        return JsonSerializer.Serialize(response, SensorPipe.Json);
     }
 
     /// <summary>Usuarios autenticados de este equipo pueden leer/escribir; nada por red.</summary>

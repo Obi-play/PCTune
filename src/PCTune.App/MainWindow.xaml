@@ -114,6 +114,189 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- Perfiles + deshacer -->
+            <TabItem Header="Perfiles" DataContext="{Binding Profiles}">
+                <Grid Margin="4,12,4,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="230" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected}" DisplayMemberPath="Name" Margin="0,0,12,0" />
+
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Selected.Name, FallbackValue=Perfiles}" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Description}" Opacity="0.75" TextWrapping="Wrap" Margin="0,2,0,10" />
+
+                            <!-- Cambios en Windows -->
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Cambios en Windows (reversibles)" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Deshacer último cambio…" Command="{Binding UndoLastCommand}" Padding="12,6" Margin="0,0,8,0"
+                                            ToolTip="{Binding LastUndoable, FallbackValue='No hay cambios que deshacer', TargetNullValue='No hay cambios que deshacer'}" />
+                                    <Button Content="Aplicar cambios marcados…" Command="{Binding ApplyCommand}" Padding="12,6" />
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox IsChecked="{Binding CreateRestorePoint}" Margin="0,0,0,6"
+                                      Content="Crear punto de restauración antes de aplicar o deshacer (recomendado)" />
+                            <TextBlock Text="{Binding Status}" Opacity="0.75" TextWrapping="Wrap" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding WindowsItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:PlanItemRow}">
+                                        <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="6" BorderThickness="1"
+                                                Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Top" Margin="0,0,8,0" />
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Change}" Opacity="0.85" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Note}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding Scope}" Opacity="0.6" FontSize="12" Margin="8,0,0,0" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Comprobaciones -->
+                            <TextBlock Text="Comprobaciones" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,6" />
+                            <ItemsControl ItemsSource="{Binding Checks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:CheckRow}">
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,3,10,0" />
+                                            <TextBlock Grid.Column="1" TextWrapping="Wrap">
+                                                <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding Detail, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- BIOS -->
+                            <TextBlock Text="Ajustes de BIOS recomendados (PCTune no los cambia: la guía en PDF llega en la etapa 6)" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,6" />
+                            <ItemsControl ItemsSource="{Binding Bios}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
+                                            <Run Text="• " /><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding Detail, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Cambios guiados -->
+                            <TextBlock Text="Cambios que haces tú (con guía)" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,6" />
+                            <ItemsControl ItemsSource="{Binding Guided}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:GuidedRow}">
+                                        <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="6" BorderThickness="1"
+                                                Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Opacity="0.85" />
+                                                    <TextBlock TextWrapping="Wrap" Opacity="0.85" Margin="0,2,0,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Warning}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                        <Run Text="&#xE7BA; " FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" /><Run Text="Aviso: " FontWeight="SemiBold" /><Run Text="{Binding Warning, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="Abrir" Command="{Binding OpenCommand}" Padding="12,4" Margin="8,0,0,0" VerticalAlignment="Top">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding OpenCommand}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Historial -->
+                            <TextBlock Text="Historial de cambios" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,6" />
+                            <TextBlock Text="Todavía no se ha aplicado ningún perfil." Opacity="0.65">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding History.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding History}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:HistoryRow}">
+                                        <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="6" BorderThickness="1"
+                                                Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock>
+                                                        <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding When, Mode=OneWay}" />
+                                                        <Run Text=" · " /><Run Text="{Binding State, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Details}" Opacity="0.8" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="Deshacer…" Command="{Binding UndoCommand}" Padding="12,4" Margin="8,0,0,0" VerticalAlignment="Top">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding UndoCommand}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
             <!-- Monitor de temperaturas -->
             <TabItem Header="Temperaturas" DataContext="{Binding Monitor}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

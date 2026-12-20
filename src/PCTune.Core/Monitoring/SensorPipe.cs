@@ -15,6 +15,7 @@ public static class SensorPipe
     public const string HealthCommand = "health";
     public static readonly IReadOnlySet<string> AllowedCommands = new HashSet<string> { SensorsCommand, HealthCommand };
     public const int MaxRequestLength = 64;
+    public const int MaxChangeRequestLength = 1024;
 
     public static readonly JsonSerializerOptions Json = new()
     {

@@ -1,0 +1,221 @@
+{
+  // Perfiles de uso de PCTune. Se pueden añadir o cambiar perfiles sin tocar el código.
+  //
+  // "windows": cambios que PCTune puede aplicar y deshacer. "tweak" debe ser uno de la lista cerrada:
+  //   PowerPlan (balanced | high | saver), Hags (on | off), FastStartup (on | off),
+  //   SleepTimeoutAc / HibernateTimeoutAc (never | minutos), GameMode (on | off), ObsGpuPreference (high).
+  //   "optional": true -> aparece desmarcado y con su aviso.
+  // "bios": ids de "biosSettings" (solo recomendaciones: PCTune NUNCA escribe en la BIOS).
+  // "checks": comprobaciones automáticas (virtualization, hyperv-edition, anticheat, ram-modules,
+  //   rebar-support, stress-after, laptop, obs-installed).
+  // "guided": cambios delicados que el usuario hace a mano con una guía (ids de "guided").
+  "schema": 1,
+
+  "biosSettings": {
+    "xmp": { "name": "XMP / EXPO", "detail": "Activa el perfil de la RAM para que funcione a la velocidad anunciada. Cuenta como overclock de memoria: tras activarlo, haz una prueba de estabilidad." },
+    "rebar": { "name": "Resizable BAR (Re-Size BAR / Smart Access Memory)", "detail": "Permite a la CPU acceder a toda la VRAM. Requiere Above 4G Decoding activado, CSM desactivado y que la CPU y la GPU lo admitan." },
+    "above4g": { "name": "Above 4G Decoding", "detail": "Necesario para Resizable BAR." },
+    "csm-off": { "name": "CSM desactivado (arranque UEFI puro)", "detail": "Necesario para Resizable BAR y Secure Boot. El disco de sistema debe estar en GPT (Windows lo tiene en GPT si arranca en modo UEFI)." },
+    "secure-boot-tpm": { "name": "Secure Boot y TPM 2.0 (fTPM en AMD, PTT en Intel)", "detail": "Los exige Vanguard (Valorant, League of Legends) en Windows 11." },
+    "cpu-power-default": { "name": "Límites de potencia de la CPU por defecto", "detail": "Sin límites \"ilimitados\" ni multiplicadores automáticos de la placa: más estabilidad y menos temperatura con casi el mismo rendimiento." },
+    "intel-defaults": { "name": "Intel Default Settings (perfil por defecto de Intel)", "detail": "En Intel de 13.ª y 14.ª generación, usa el perfil de valores por defecto de Intel y la BIOS más reciente (corrige la degradación por voltaje).", "condition": "intel-13-14" },
+    "amd-cppc": { "name": "CPPC y CPPC Preferred Cores", "detail": "Permiten a Windows enviar las tareas a los núcleos más rápidos del procesador.", "condition": "amd" },
+    "fan-curve": { "name": "Curva de ventiladores", "detail": "Ajusta la curva en la BIOS (Smart Fan / Q-Fan) según la temperatura de la CPU." },
+    "fan-silent": { "name": "Curva de ventiladores silenciosa", "detail": "Perfil silencioso en la BIOS; vigila las temperaturas en la pestaña Temperaturas." },
+    "amd-eco": { "name": "Modo ECO (AMD)", "detail": "Reduce el consumo máximo de la CPU con poca pérdida de rendimiento. No es undervolt ni overclock.", "condition": "amd" },
+    "virtualization": { "name": "Virtualización (Intel VT-x / AMD SVM)", "detail": "Necesaria para WSL2, Docker y máquinas virtuales. VT-d / IOMMU NO es necesario para WSL2 ni Docker." },
+    "ahci": { "name": "Modo SATA en AHCI", "detail": "Modo recomendado para discos SATA. No lo cambies con Windows ya instalado en RAID/IDE sin preparar antes el arranque en modo seguro." },
+    "ac-power-loss": { "name": "Restore on AC Power Loss (Last State o Power On)", "detail": "El equipo se enciende solo al volver la luz." },
+    "wol": { "name": "Wake-on-LAN (Power On By PCI-E / Resume by LAN)", "detail": "Permite encender el equipo por red. En Windows también hay que permitirlo en las propiedades de la tarjeta de red." }
+  },
+
+  "guided": {
+    "memory-integrity": {
+      "title": "Integridad de memoria (opcional)",
+      "detail": "Desactivarla puede dar algunos fps más. PCTune no lo hace por ti: abre Seguridad de Windows > Seguridad del dispositivo > Aislamiento del núcleo y cámbialo tú; se reactiva igual.",
+      "warning": "Reduce la protección contra malware a nivel de kernel. Puede romper WSL2 y Docker, y Vanguard de Riot puede exigirla. No la desactives si juegas a Valorant o League of Legends, o si usas WSL2.",
+      "link": "windowsdefender://coreisolation"
+    },
+    "vmp": {
+      "title": "Plataforma de máquina virtual (opcional)",
+      "detail": "Desactivarla puede dar algunos fps más. Se cambia en Características de Windows; PCTune no lo hace por ti.",
+      "warning": "Desactivarla rompe WSL2 y Docker Desktop. Vanguard de Riot puede depender de la virtualización.",
+      "link": "optionalfeatures"
+    },
+    "obs-settings": {
+      "title": "Ajustes de OBS",
+      "detail": "Codificador por hardware (NVIDIA NVENC, AMD AMF o Intel QuickSync), control de frecuencia CBR e intervalo de fotogramas clave de 2 s. Se cambian en OBS > Ajustes > Salida (modo avanzado)."
+    },
+    "startup-apps": {
+      "title": "Aplicaciones de inicio",
+      "detail": "Desactiva las que no necesites en Configuración > Aplicaciones > Inicio.",
+      "link": "ms-settings:startupapps"
+    },
+    "visual-effects": {
+      "title": "Efectos visuales",
+      "detail": "En Sistema > Configuración avanzada > Rendimiento, elige \"Ajustar para obtener el mejor rendimiento\".",
+      "link": "SystemPropertiesPerformance"
+    },
+    "battery-limit": {
+      "title": "Límite de carga de la batería",
+      "detail": "Si el fabricante lo ofrece (MyASUS, Lenovo Vantage, Dell Power Manager...), limita la carga al 80 % cuando el portátil esté casi siempre enchufado."
+    },
+    "nic-wol": {
+      "title": "Wake-on-LAN en Windows",
+      "detail": "Administrador de dispositivos > tarjeta de red > Administración de energía: \"Permitir que este dispositivo reactive el equipo\" y, en Opciones avanzadas, \"Wake on Magic Packet\".",
+      "link": "devmgmt.msc"
+    }
+  },
+
+  "profiles": [
+    {
+      "id": "gaming-competitivo",
+      "name": "Gaming competitivo",
+      "description": "Máximos fps y mínima latencia en juegos como Valorant, CS2 o Fortnite.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "high" },
+        { "tweak": "GameMode", "target": "on" },
+        { "tweak": "Hags", "target": "on" }
+      ],
+      "bios": [ "xmp", "rebar", "above4g", "csm-off", "secure-boot-tpm", "cpu-power-default", "intel-defaults", "amd-cppc", "fan-curve" ],
+      "checks": [ "anticheat", "ram-modules", "rebar-support", "stress-after" ],
+      "guided": [ "memory-integrity", "vmp" ]
+    },
+    {
+      "id": "gaming-aaa",
+      "name": "Gaming AAA",
+      "description": "Juegos exigentes en calidad alta: estabilidad, VRAM y Resizable BAR.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "high" },
+        { "tweak": "GameMode", "target": "on" },
+        { "tweak": "Hags", "target": "on" }
+      ],
+      "bios": [ "xmp", "rebar", "above4g", "csm-off", "secure-boot-tpm", "cpu-power-default", "intel-defaults", "amd-cppc", "fan-curve" ],
+      "checks": [ "anticheat", "ram-modules", "rebar-support", "stress-after" ],
+      "guided": [ "memory-integrity" ]
+    },
+    {
+      "id": "streaming",
+      "name": "Streaming (juego + OBS)",
+      "description": "Jugar y emitir a la vez con el codificador de la GPU.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "high" },
+        { "tweak": "GameMode", "target": "on" },
+        { "tweak": "Hags", "target": "on" },
+        { "tweak": "ObsGpuPreference", "target": "high" }
+      ],
+      "bios": [ "xmp", "rebar", "above4g", "csm-off", "cpu-power-default", "intel-defaults", "amd-cppc", "fan-curve" ],
+      "checks": [ "obs-installed", "ram-modules", "rebar-support", "stress-after" ],
+      "guided": [ "obs-settings" ]
+    },
+    {
+      "id": "edicion",
+      "name": "Edición de vídeo/foto",
+      "description": "Premiere, DaVinci Resolve, Lightroom: estabilidad antes que nada.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "high" }
+      ],
+      "bios": [ "xmp", "cpu-power-default", "intel-defaults", "amd-cppc", "fan-curve" ],
+      "checks": [ "ram-modules", "stress-after" ],
+      "guided": [],
+      "notes": [ "Sin undervolt ni overclock: un error en una exportación larga cuesta más que el rendimiento ganado." ]
+    },
+    {
+      "id": "render-3d",
+      "name": "Render 3D",
+      "description": "Blender, Cinema 4D: horas de carga completa sin fallos.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "high" },
+        { "tweak": "SleepTimeoutAc", "target": "never", "optional": true, "warning": "El equipo no se suspenderá solo mientras esté enchufado; útil para renders largos." }
+      ],
+      "bios": [ "xmp", "cpu-power-default", "intel-defaults", "fan-curve" ],
+      "checks": [ "ram-modules", "stress-after" ],
+      "guided": [],
+      "notes": [ "Sin undervolt: ejecuta una prueba de estrés tras cualquier cambio de BIOS." ]
+    },
+    {
+      "id": "programacion",
+      "name": "Programación (WSL2, Docker, VMs)",
+      "description": "Virtualización activa y compatible con WSL2, Docker y máquinas virtuales.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "balanced" }
+      ],
+      "bios": [ "virtualization", "xmp", "ahci" ],
+      "checks": [ "virtualization", "hyperv-edition", "ram-modules" ],
+      "guided": [],
+      "notes": [ "No desactives Integridad de memoria ni Plataforma de máquina virtual: WSL2 y Docker las necesitan." ]
+    },
+    {
+      "id": "oficina",
+      "name": "Oficina",
+      "description": "Equilibrio entre rendimiento, consumo y silencio.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "balanced" }
+      ],
+      "bios": [ "ahci" ],
+      "checks": [],
+      "guided": [ "startup-apps" ]
+    },
+    {
+      "id": "portatil-bateria",
+      "name": "Portátil con batería",
+      "description": "Más autonomía y cuidado de la batería.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "balanced" },
+        { "tweak": "FastStartup", "target": "on" }
+      ],
+      "bios": [],
+      "checks": [ "laptop" ],
+      "guided": [ "battery-limit", "startup-apps" ]
+    },
+    {
+      "id": "silencioso",
+      "name": "Silencioso / bajo consumo",
+      "description": "Menos ruido y menos consumo, aceptando algo menos de rendimiento.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "saver" }
+      ],
+      "bios": [ "fan-silent", "amd-eco", "cpu-power-default" ],
+      "checks": [],
+      "guided": [ "startup-apps" ]
+    },
+    {
+      "id": "servidor",
+      "name": "Servidor / homelab",
+      "description": "Siempre disponible: se enciende solo tras un corte y por red, y no se suspende.",
+      "windows": [
+        { "tweak": "FastStartup", "target": "off" },
+        { "tweak": "SleepTimeoutAc", "target": "never" },
+        { "tweak": "HibernateTimeoutAc", "target": "never" },
+        { "tweak": "PowerPlan", "target": "balanced" }
+      ],
+      "bios": [ "ac-power-loss", "wol", "virtualization", "ahci" ],
+      "checks": [ "virtualization" ],
+      "guided": [ "nic-wol" ]
+    },
+    {
+      "id": "ia-ml",
+      "name": "IA / Machine Learning",
+      "description": "Entrenamiento e inferencia con GPU (CUDA/ROCm), a menudo dentro de WSL2.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "high" },
+        { "tweak": "SleepTimeoutAc", "target": "never", "optional": true, "warning": "El equipo no se suspenderá solo mientras esté enchufado; útil para entrenamientos largos." }
+      ],
+      "bios": [ "xmp", "rebar", "above4g", "csm-off", "virtualization", "fan-curve" ],
+      "checks": [ "virtualization", "ram-modules", "rebar-support", "stress-after" ],
+      "guided": []
+    },
+    {
+      "id": "equipo-antiguo",
+      "name": "Equipo antiguo",
+      "description": "Aligerar Windows en hardware modesto.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "balanced" },
+        { "tweak": "GameMode", "target": "on" }
+      ],
+      "bios": [ "ahci", "xmp" ],
+      "checks": [ "ram-modules" ],
+      "guided": [ "visual-effects", "startup-apps" ]
+    }
+  ]
+}

@@ -19,6 +19,33 @@ if (Has("pci-raw"))
     return;
 }
 
+// Vista previa de un perfil (solo lectura: la CLI no aplica cambios; eso se hace en la app con confirmación).
+if (Has("perfil") || Has("profile"))
+{
+    var catalog = PCTune.Core.Profiles.ProfileCatalog.LoadDefault();
+    var id = Option("perfil") ?? Option("profile");
+    var profile = catalog.Profiles.FirstOrDefault(p => p.Id == id);
+    if (profile is null)
+    {
+        Console.WriteLine("Perfiles: " + string.Join(", ", catalog.Profiles.Select(p => p.Id)));
+        return;
+    }
+    var hw = new HardwareScanner().Scan();
+    var plan = PCTune.Core.Profiles.ProfilePlanner.Build(profile, catalog, hw);
+    Console.WriteLine($"== {profile.Name} == {profile.Description}");
+    Console.WriteLine("Cambios en Windows:");
+    foreach (var w in plan.Windows)
+        Console.WriteLine($"  [{(w.AlreadyApplied ? "ya" : w.Unavailable is null ? "cambia" : "no disponible")}] {w.Name}: {w.CurrentText} → {w.TargetText}" +
+                          (w.RequiresReboot ? " (requiere reinicio)" : "") + (w.Optional ? " (opcional)" : "") + (w.Unavailable is { } u ? $" — {u}" : ""));
+    Console.WriteLine("BIOS (solo guía):");
+    foreach (var b in plan.Bios) Console.WriteLine($"  - {b.Name}");
+    Console.WriteLine("Comprobaciones:");
+    foreach (var c in plan.Checks) Console.WriteLine($"  {Tag(c.Severity)} {c.Title}: {c.Detail}");
+    Console.WriteLine("Cambios guiados (los haces tú):");
+    foreach (var g in plan.Guided) Console.WriteLine($"  - {g.Title}" + (g.Warning is { } wn ? $" ⚠ {wn}" : ""));
+    return;
+}
+
 if (Has("salud") || Has("health"))
 {
     var health = new PCTune.Core.Health.HealthScanner().Scan(progress);

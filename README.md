@@ -2,12 +2,12 @@
 
 Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drivers, aplica perfiles de rendimiento reversibles según el uso y guía paso a paso en los ajustes de BIOS que no se pueden cambiar desde Windows.
 
-> **Estado:** en desarrollo, etapa 4 de 8 (salud). Versión 0.4.0.
+> **Estado:** en desarrollo, etapa 5 de 8 (perfiles con deshacer). Versión 0.5.0.
 
 ## Principios de seguridad
 
 - PCTune **nunca escribe en la BIOS**: solo lee su estado y guía al usuario.
-- Antes de cualquier cambio en Windows: pide permiso, crea un punto de restauración y registra el cambio para deshacerlo con un clic.
+- Antes de cualquier cambio en Windows: pide permiso, crea un punto de restauración (recomendado; el usuario puede desactivarlo) y registra el cambio para deshacerlo con un clic.
 - La interfaz se ejecuta **sin privilegios**. Un servicio aparte con permisos de administrador solo ejecuta una lista cerrada de acciones.
 - Los drivers se descargan solo de fuentes oficiales y se verifica su firma. Los firmwares de disco y BIOS no se instalan: se enlaza a la herramienta del fabricante.
 - Sin overclock ni subidas de voltaje.
@@ -20,7 +20,7 @@ Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drive
 | 2 | Topología PCIe/USB: enlace actual frente a máximo (también bajo carga), CPU o chipset, USB lentos, errores CRC SATA | ✅ Hecho |
 | 3 | Monitor de temperaturas con gráficas, histórico de 30 días, alertas y detección de throttling | ✅ Hecho |
 | 4 | Salud: SMART, desgaste de SSD, batería, errores WHEA y del visor de eventos | ✅ Hecho |
-| 5 | Perfiles de uso con deshacer | Pendiente |
+| 5 | 12 perfiles de uso: cambios de Windows reversibles con un clic, ajustes de BIOS recomendados, comprobaciones y cambios guiados | ✅ Hecho |
 | 6 | Guía de BIOS en PDF según perfil y placa | Pendiente |
 | 7 | Pruebas de estrés con corte por temperatura y benchmark antes/después | Pendiente |
 | 8 | Drivers y periféricos, incluida la revisión de todos los paquetes de drivers y la desinstalación (con confirmación, punto de restauración y registro) de los antiguos o de dispositivos que llevan tiempo sin conectarse | Pendiente |
@@ -56,6 +56,7 @@ dotnet run --project src/PCTune.Cli -- topologia --carga 30  # enlaces PCIe/USB,
 dotnet run --project src/PCTune.Cli -- pci-raw  # árbol PCI en bruto (para ampliar data/chipsets.json)
 dotnet run --project src/PCTune.Cli -- sensores --segundos 5  # sensores, throttling y alertas
 dotnet run --project src/PCTune.Cli -- salud  # discos (SMART con el servicio), batería y visor de eventos
+dotnet run --project src/PCTune.Cli -- perfil gaming-competitivo  # vista previa de un perfil (no cambia nada)
 dotnet test
 ```
 

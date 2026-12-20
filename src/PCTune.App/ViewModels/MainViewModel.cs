@@ -30,6 +30,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         DriversView.Filter = FilterDriver;
         ScanCommand = new RelayCommand(ScanAsync, () => !IsBusy);
         ExportCommand = new RelayCommand(ExportAsync, () => !IsBusy && _report is not null);
+        Profiles = new ProfilesViewModel(() => _report);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -42,6 +43,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public MonitorViewModel Monitor { get; } = new();
 
     public HealthViewModel Health { get; } = new();
+
+    public ProfilesViewModel Profiles { get; }
 
     public ObservableCollection<ReportGroup> Groups { get; } = [];
     public ObservableCollection<FindingItem> Findings { get; } = [];
@@ -97,6 +100,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Reset(Issues, r.Issues);
         Reset(ProblemDevices, r.ProblemDevices);
         Reset(_drivers, r.Drivers);
+        _ = Profiles.RefreshAsync(); // la vista previa usa CPU, RAM y firmware detectados
     }
 
     private async Task ExportAsync()

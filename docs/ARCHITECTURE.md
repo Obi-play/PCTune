@@ -95,6 +95,26 @@ PCTune.App ──(pipe "PCTune.Service.v1": "sensors")──▶ PCTune.Service �
 
 El servicio responde al comando de solo lectura `health`. Sin servicio, la app muestra el estado general de Windows y explica por qué faltan los datos SMART. Los errores CRC SATA de la pestaña PCIe/USB también se obtienen por el servicio.
 
+## Perfiles y deshacer (etapa 5)
+
+```
+App ── vista previa (ProfilePlanner, solo lectura) ── el usuario confirma
+ │
+ ├─▶ Servicio "restorepoint" ─ punto de restauración, o marca "sin punto" si el usuario lo elige
+ ├─▶ Servicio "apply"        ─ ajustes del sistema (registro en %ProgramData%\PCTune\cambios.json)
+ └─▶ App                     ─ ajustes del usuario (HKCU; registro en %LOCALAPPDATA%\PCTune\cambios.json)
+Deshacer: los cambios de la operación en orden inverso, con el valor anterior exacto ("no existía" se borra).
+```
+
+- **Lista cerrada** (`TweakId`): plan de energía, HAGS, inicio rápido, suspensión e hibernación con corriente (servicio); modo de juego y GPU de alto rendimiento para OBS (usuario). Cada ajuste solo acepta sus objetivos permitidos.
+- **Lo que NO automatiza PCTune**: Integridad de memoria y Plataforma de máquina virtual. Desactivarlas reduce la seguridad y rompe WSL2/Docker o Vanguard, así que se ofrecen como cambios guiados con aviso: PCTune abre la ventana de Windows y el usuario decide.
+- **El servicio**:
+  - Solo atiende peticiones de cuentas administradoras. Lee el token del proceso cliente a partir del PID que da Windows, sin suplantarlo.
+  - Para deshacer usa únicamente los valores de su propio registro, nunca los que envía el cliente.
+  - Su carpeta de datos tiene permisos propios: solo SYSTEM y Administradores escriben en ella.
+- **Punto de restauración**: activado por defecto. Windows limita los puntos a uno cada 24 h; el servicio levanta ese límite solo durante la creación y lo deja como estaba. Si falla, el usuario elige entre seguir sin él (queda anotado), activar la protección del sistema él mismo o cancelar.
+- **BIOS**: el perfil solo enumera los ajustes recomendados, filtrados por plataforma (por ejemplo, el perfil Intel Default Settings solo aparece en Intel de 13.ª/14.ª generación y CPPC solo en AMD). La guía en PDF llega en la etapa 6.
+
 ## Datos en JSON
 
 `/data` contiene la configuración editable sin tocar el código: perfiles, ajustes por fabricante de placa y la base de datos de chipsets. Ver [data/README.md](../data/README.md).
