@@ -33,6 +33,17 @@ Perfiles previstos: Gaming competitivo, Gaming AAA, Streaming, Edición de víde
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) para compilar.
 - Para la temperatura de CPU y placa: el servicio de PCTune y [PawnIO](https://pawnio.eu) (`winget install namazso.PawnIO`), el driver firmado que usa LibreHardwareMonitor.
 
+## Instalar
+
+```powershell
+dotnet publish src/PCTune.App -c Release -r win-x64 --self-contained false -o publish/app
+dotnet publish src/PCTune.Service -c Release -o publish/service
+.\scripts\instalar-app.ps1        # como administrador: Archivos de programa + menú Inicio + Aplicaciones instaladas
+.\scripts\instalar-servicio.ps1   # como administrador: servicio con inicio automático
+```
+
+Para quitarlos: `scripts\desinstalar-app.ps1` y `scripts\desinstalar-servicio.ps1`. También se puede desinstalar la app desde Configuración > Aplicaciones. Tus datos (historial de cambios y resultados) se conservan en `%LOCALAPPDATA%\PCTune`.
+
 ## Servicio con privilegios
 
 La interfaz nunca pide permisos de administrador. Los sensores que los necesitan los lee `PCTune.Service`, que la app consulta por un named pipe local de solo lectura.
