@@ -14,3 +14,14 @@ public sealed class RelayCommand(Func<Task> execute, Func<bool>? canExecute = nu
 
     public async void Execute(object? parameter) => await execute();
 }
+
+/// <summary>Comando con parámetro entero (navegación).</summary>
+public sealed class NavCommand(Action<int> action) : ICommand
+{
+    public event EventHandler? CanExecuteChanged { add { } remove { } }
+    public bool CanExecute(object? parameter) => true;
+    public void Execute(object? parameter)
+    {
+        if (int.TryParse(parameter?.ToString(), out var i)) action(i);
+    }
+}

@@ -81,6 +81,15 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IDisposable
 
     public string Source { get => _source; private set => Set(ref _source, value); }
 
+    private string _cpuTemp = "—", _gpuTemp = "—";
+    private bool _serviceOk;
+
+    /// <summary>Temperatura más alta de la CPU y de la GPU (tarjetas de Inicio).</summary>
+    public string CpuTemp { get => _cpuTemp; private set => Set(ref _cpuTemp, value); }
+    public string GpuTemp { get => _gpuTemp; private set => Set(ref _gpuTemp, value); }
+    public bool ServiceOk { get => _serviceOk; private set { if (Set(ref _serviceOk, value)) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ServiceText))); } }
+    public string ServiceText => ServiceOk ? "Servicio activo" : "Servicio no disponible";
+
     /// <summary>Última lectura (la usan las pruebas de estrés para vigilar temperaturas).</summary>
     public MonitorFrame? Latest { get; private set; }
     public bool Limited { get => _limited; private set => Set(ref _limited, value); }
@@ -115,6 +124,11 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IDisposable
         {
             var frame = await Task.Run(_monitor.Tick);
             Latest = frame;
+            var cpu = frame.Reading.Sensors.Where(s => s.ComponentKind == ComponentKind.Cpu && s.Kind == SensorKind.Temperature && s.Value is not null).Select(s => s.Value!.Value).DefaultIfEmpty(float.NaN).Max();
+            var gpu = frame.Reading.Sensors.Where(s => s.ComponentKind == ComponentKind.Gpu && s.Kind == SensorKind.Temperature && s.Value is not null).Select(s => s.Value!.Value).DefaultIfEmpty(float.NaN).Max();
+            CpuTemp = float.IsNaN(cpu) ? "—" : $"{cpu:0} °C";
+            GpuTemp = float.IsNaN(gpu) ? "—" : $"{gpu:0} °C";
+            ServiceOk = frame.Reading.Source.Contains("Servicio", StringComparison.Ordinal);
             Limited = !frame.Reading.FullAccess;
             Hint = frame.Reading.Hint ?? "";
             Source = frame.Reading.Source;

@@ -40,6 +40,10 @@ public sealed class HealthViewModel : INotifyPropertyChanged
     public ObservableCollection<ScanIssue> Issues { get; } = [];
 
     public string Status { get => _status; private set => Set(ref _status, value); }
+
+    private string _summary = "Analizando…";
+    /// <summary>Resumen para la tarjeta de Inicio.</summary>
+    public string Summary { get => _summary; private set => Set(ref _summary, value); }
     public string Source { get => _source; private set => Set(ref _source, value); }
     public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) CommandManager.InvalidateRequerySuggested(); } }
 
@@ -87,6 +91,8 @@ public sealed class HealthViewModel : INotifyPropertyChanged
 
         Reset(Findings, r.Findings.Select(f => new HealthFindingItem(Icon(f.Severity), f.Subject, f.Title, f.Detail, f.Recommendation)));
         Reset(Issues, r.Issues);
+        var warnings = r.Findings.Count(f => f.Severity >= FindingSeverity.Warning);
+        Summary = warnings == 0 ? "Sin problemas" : $"{warnings} aviso(s)";
     }
 
     private static string Icon(FindingSeverity s) => s switch

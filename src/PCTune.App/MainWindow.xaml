@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:PCTune.App.ViewModels"
         xmlns:controls="clr-namespace:PCTune.App.Controls"
-        Title="PCTune — Escáner de hardware"
-        Width="1150" Height="780" MinWidth="820" MinHeight="520"
+        Title="PCTune"
+        Width="1280" Height="840" MinWidth="980" MinHeight="600"
         WindowStartupLocation="CenterScreen">
 
     <Window.DataContext>
@@ -13,24 +13,21 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
-        <SolidColorBrush x:Key="CardBackground" Color="#0F808080" />
-        <SolidColorBrush x:Key="CardBorder" Color="#33808080" />
 
         <!-- Tarjeta: título + filas etiqueta/valor -->
         <DataTemplate x:Key="GroupTemplate">
-            <Border Margin="0,0,0,12" Padding="16,12" CornerRadius="8" BorderThickness="1"
-                    Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+            <Border Margin="0,0,0,12" Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
                     <ItemsControl ItemsSource="{Binding Rows}" Grid.IsSharedSizeScope="True">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,3">
+                                <Grid Margin="0,4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Label}" Opacity="0.65" Margin="0,0,20,0" />
+                                    <TextBlock Text="{Binding Label}" Opacity="0.62" Margin="0,0,24,0" />
                                     <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
                                 </Grid>
                             </DataTemplate>
@@ -39,83 +36,275 @@
                 </StackPanel>
             </Border>
         </DataTemplate>
+
+        <!-- Tarjeta de estado de Inicio -->
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="Opacity" Value="0.68" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="StatIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
     </Window.Resources>
 
-    <DockPanel>
-        <!-- Barra superior -->
-        <Grid DockPanel.Dock="Top" Margin="20,14,20,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="PCTune" FontSize="24" FontWeight="Bold" />
-                <TextBlock Text="{Binding Status}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="Escanear de nuevo" Command="{Binding ScanCommand}" Margin="0,0,8,0" Padding="14,6" />
-                <Button Content="Exportar JSON…" Command="{Binding ExportCommand}" Padding="14,6" />
-            </StackPanel>
-        </Grid>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
-        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="3" Margin="20,0"
-                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+        <!-- Barra lateral -->
+        <Border Background="{StaticResource SidebarBackground}" BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,20,14,16">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,24">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource AccentBrush}">
+                        <TextBlock Text="&#xE945;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="PCTune" FontSize="18" FontWeight="Bold" />
+                        <TextBlock Text="Ajusta tu PC con seguridad" FontSize="11" Opacity="0.6" />
+                    </StackPanel>
+                </StackPanel>
 
-        <TextBlock DockPanel.Dock="Bottom" Margin="20,6,20,10" Opacity="0.6" FontSize="12"
-                   Text="Solo lectura: esta versión no modifica Windows ni la BIOS. PCTune nunca escribe en la BIOS." />
+                <StackPanel DockPanel.Dock="Bottom" Margin="8,12,4,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{StaticResource MutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Monitor.ServiceOk}" Value="True">
+                                            <Setter Property="Fill" Value="{StaticResource GoodBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding Monitor.ServiceText}" FontSize="12" />
+                    </StackPanel>
+                    <TextBlock Text="Nunca escribe en la BIOS" FontSize="11" Opacity="0.55" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding Version}" FontSize="11" Opacity="0.55" />
+                </StackPanel>
 
-        <TabControl Margin="16,8,16,0">
-            <!-- Resumen -->
-            <TabItem Header="Resumen">
+                <ListBox x:Name="Nav" Style="{StaticResource NavList}" ItemContainerStyle="{StaticResource NavItem}"
+                         SelectedIndex="{Binding Page, Mode=TwoWay}">
+                    <ListBoxItem Tag="&#xE80F;" Content="Inicio" />
+                    <ListBoxItem Tag="&#xE950;" Content="Hardware" />
+                    <ListBoxItem Tag="&#xE945;" Content="Rendimiento" />
+                    <ListBoxItem Tag="&#xE9CA;" Content="Temperaturas" />
+                    <ListBoxItem Tag="&#xE9D9;" Content="Pruebas" />
+                    <ListBoxItem Tag="&#xE95E;" Content="Salud" />
+                    <ListBoxItem Tag="&#xE88E;" Content="Conexiones" />
+                    <ListBoxItem Tag="&#xE713;" Content="Drivers y periféricos" />
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Contenido -->
+        <Grid Grid.Column="1">
+            <ProgressBar VerticalAlignment="Top" IsIndeterminate="True" Height="3" Panel.ZIndex="1"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+
+            <TabControl Style="{StaticResource Pages}" SelectedIndex="{Binding SelectedIndex, ElementName=Nav}">
+            <!-- Inicio -->
+            <TabItem Header="Inicio">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="4,12,4,4">
-                        <ContentControl Content="{Binding Summary}" ContentTemplate="{StaticResource GroupTemplate}" />
+                    <StackPanel Margin="28,22,28,20">
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Inicio" Style="{StaticResource PageTitle}" />
+                                <TextBlock Text="{Binding Status}" Style="{StaticResource PageSubtitle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Exportar informe…" Command="{Binding ExportCommand}" Padding="14,7" Margin="0,0,8,0" />
+                                <Button Content="Escanear de nuevo" Command="{Binding ScanCommand}" Style="{StaticResource PrimaryButton}" />
+                            </StackPanel>
+                        </Grid>
 
-                        <TextBlock Text="Hallazgos" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,8" />
-                        <ItemsControl ItemsSource="{Binding Findings}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="{x:Type vm:FindingItem}">
-                                    <Border Margin="0,0,0,8" Padding="12,10" CornerRadius="6" BorderThickness="1"
-                                            Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Icon}" FontSize="16" Margin="0,2,12,0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Opacity="0.8" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <!-- Tarjetas de estado -->
+                        <UniformGrid Columns="4" Margin="0,0,0,8">
+                            <Border Style="{StaticResource Card}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE950;" Style="{StaticResource StatIcon}" /><TextBlock Text="Procesador" Style="{StaticResource StatLabel}" /></StackPanel>
+                                    <TextBlock Text="{Binding Monitor.CpuTemp}" Style="{StaticResource StatValue}" />
+                                    <TextBlock Text="Temperatura actual" FontSize="12" Opacity="0.55" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7F4;" Style="{StaticResource StatIcon}" /><TextBlock Text="Gráfica" Style="{StaticResource StatLabel}" /></StackPanel>
+                                    <TextBlock Text="{Binding Monitor.GpuTemp}" Style="{StaticResource StatValue}" />
+                                    <TextBlock Text="Temperatura actual" FontSize="12" Opacity="0.55" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE95E;" Style="{StaticResource StatIcon}" /><TextBlock Text="Salud" Style="{StaticResource StatLabel}" /></StackPanel>
+                                    <TextBlock Text="{Binding Health.Summary}" Style="{StaticResource StatValue}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="Discos y sistema" FontSize="12" Opacity="0.55" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE946;" Style="{StaticResource StatIcon}" /><TextBlock Text="Hallazgos" Style="{StaticResource StatLabel}" /></StackPanel>
+                                    <TextBlock Text="{Binding FindingsCount}" Style="{StaticResource StatValue}" />
+                                    <TextBlock Text="Del último escaneo" FontSize="12" Opacity="0.55" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
 
-                        <ItemsControl ItemsSource="{Binding Issues}" Margin="0,8,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,2">
-                                        <Run Text="No se pudo leer" /> <Run Text="{Binding Section, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=":" />
-                                        <Run Text="{Binding Message, Mode=OneWay}" />
-                                    </TextBlock>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Tu equipo -->
+                            <StackPanel Margin="0,0,14,0">
+                                <TextBlock Text="Tu equipo" Style="{StaticResource SectionTitle}" />
+                                <ContentControl Content="{Binding Summary}" ContentTemplate="{StaticResource GroupTemplate}" />
+                            </StackPanel>
+
+                            <!-- Hallazgos y accesos rápidos -->
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Qué revisar" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Todo en orden: no hay hallazgos." Opacity="0.65" Margin="0,0,0,8">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Findings.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding Findings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FindingItem}">
+                                            <Border Margin="0,0,0,8" Style="{StaticResource Card}" Padding="14,12">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Icon}" FontSize="16" Margin="0,2,12,0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                               Foreground="{StaticResource AccentBrush}" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Opacity="0.75" FontSize="13" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="Accesos rápidos" Style="{StaticResource SectionTitle}" />
+                                <UniformGrid Columns="1">
+                                    <Button Command="{Binding NavigateCommand}" CommandParameter="2" Margin="0,0,0,6" Padding="10,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE945;" Style="{StaticResource StatIcon}" /><TextBlock Text="Elegir un perfil" /></StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding NavigateCommand}" CommandParameter="3" Margin="0,0,0,6" Padding="10,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9CA;" Style="{StaticResource StatIcon}" /><TextBlock Text="Ver temperaturas" /></StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding NavigateCommand}" CommandParameter="4" Margin="0,0,0,6" Padding="10,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D9;" Style="{StaticResource StatIcon}" /><TextBlock Text="Probar estabilidad" /></StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding NavigateCommand}" CommandParameter="7" Margin="0,0,0,6" Padding="10,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource StatIcon}" /><TextBlock Text="Revisar drivers" /></StackPanel>
+                                    </Button>
+                                </UniformGrid>
+
+                                <ItemsControl ItemsSource="{Binding Issues}" Margin="0,10,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,2" FontSize="12">
+                                                <Run Text="No se pudo leer" /> <Run Text="{Binding Section, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=":" />
+                                                <Run Text="{Binding Message, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <!-- Componentes -->
-            <TabItem Header="Componentes">
+            <!-- Hardware: componentes, drivers instalados y dispositivos con problemas -->
+            <TabItem Header="Hardware">
+                <DockPanel Margin="28,22,28,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="Hardware" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Componentes detectados, drivers instalados y dispositivos con errores." Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
+                    <TabControl Style="{StaticResource PillTabs}">
+                        <TabItem Header="Componentes">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource GroupTemplate}" Margin="4,12,4,4" />
                 </ScrollViewer>
+                        </TabItem>
+                        <TabItem Header="Drivers instalados">
+                <DockPanel Margin="4,12,4,4">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Buscar:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBox Width="320" Text="{Binding DriverFilter, UpdateSourceTrigger=PropertyChanged}" />
+                        <CheckBox Content="Solo sin firma" IsChecked="{Binding OnlyUnsigned}" Margin="16,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding DriversView}" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="None">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Dispositivo" Binding="{Binding DeviceName}" Width="2*" />
+                            <DataGridTextColumn Header="Clase" Binding="{Binding DeviceClass}" Width="*" />
+                            <DataGridTextColumn Header="Proveedor" Binding="{Binding Provider}" Width="*" />
+                            <DataGridTextColumn Header="Versión" Binding="{Binding Version}" Width="Auto" />
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Date, StringFormat=d}" Width="Auto" />
+                            <DataGridCheckBoxColumn Header="Firmado" Binding="{Binding IsSigned}" Width="Auto" />
+                            <DataGridTextColumn Header="INF" Binding="{Binding InfName}" Width="Auto" />
+                            <DataGridTextColumn Header="ID de hardware" Binding="{Binding HardwareId}" Width="2*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+                        </TabItem>
+                        <TabItem Header="Dispositivos con problemas">
+                <Grid Margin="4,12,4,4">
+                    <DataGrid ItemsSource="{Binding ProblemDevices}" AutoGenerateColumns="False" IsReadOnly="True"
+                              HeadersVisibility="Column" GridLinesVisibility="None">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Dispositivo" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="Problema" Binding="{Binding Description}" Width="2*" />
+                            <DataGridTextColumn Header="ID" Binding="{Binding DeviceId}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+                        </TabItem>
+                    </TabControl>
+                </DockPanel>
             </TabItem>
 
-            <!-- Perfiles + deshacer -->
-            <TabItem Header="Perfiles" DataContext="{Binding Profiles}">
+            <TabItem Header="Rendimiento" DataContext="{Binding Profiles}">
+                <DockPanel Margin="28,22,28,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <TextBlock Text="Rendimiento" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Elige un perfil de uso: cambios de Windows reversibles y ajustes de BIOS recomendados." Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
                 <Grid Margin="4,12,4,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="230" />
@@ -130,20 +319,13 @@
                             <TextBlock Text="{Binding Description}" Opacity="0.75" TextWrapping="Wrap" Margin="0,2,0,10" />
 
                             <!-- Cambios en Windows -->
-                            <Grid Margin="0,0,0,6">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Cambios en Windows (reversibles)" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <Button Content="Deshacer último cambio…" Command="{Binding UndoLastCommand}" Padding="12,6" Margin="0,0,8,0"
+                            <TextBlock Text="Cambios en Windows (reversibles)" Style="{StaticResource SectionTitle}" />
+                            <WrapPanel Margin="0,0,0,8">
+                                <Button Content="Aplicar cambios marcados…" Command="{Binding ApplyCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" />
+                                <Button Content="Deshacer último cambio…" Command="{Binding UndoLastCommand}" Padding="12,6" Margin="0,0,8,0"
                                             ToolTip="{Binding LastUndoable, FallbackValue='No hay cambios que deshacer', TargetNullValue='No hay cambios que deshacer'}" />
-                                    <Button Content="Aplicar cambios marcados…" Command="{Binding ApplyCommand}" Padding="12,6" />
-                                </StackPanel>
-                            </Grid>
-                            <CheckBox IsChecked="{Binding CreateRestorePoint}" Margin="0,0,0,6"
-                                      Content="Crear punto de restauración antes de aplicar o deshacer (recomendado)" />
+                            </WrapPanel>
+                            <CheckBox IsChecked="{Binding CreateRestorePoint}" Margin="0,0,0,6"><TextBlock Text="Crear punto de restauración antes de aplicar o deshacer (recomendado)" TextWrapping="Wrap" /></CheckBox>
                             <TextBlock Text="{Binding Status}" Opacity="0.75" TextWrapping="Wrap" Margin="0,0,0,6" />
                             <ItemsControl ItemsSource="{Binding WindowsItems}">
                                 <ItemsControl.ItemTemplate>
@@ -189,17 +371,11 @@
                             </ItemsControl>
 
                             <!-- BIOS -->
-                            <Grid Margin="0,12,0,6">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Ajustes de BIOS recomendados (PCTune no los cambia)" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                    <Button Content="Reiniciar a la BIOS…" Command="{Binding RebootToFirmwareCommand}" Padding="12,6" Margin="0,0,8,0" />
-                                    <Button Content="Guía de BIOS en PDF…" Command="{Binding BiosPdfCommand}" Padding="12,6" />
-                                </StackPanel>
-                            </Grid>
+                            <TextBlock Text="Ajustes de BIOS recomendados (PCTune no los cambia)" Style="{StaticResource SectionTitle}" />
+                            <WrapPanel Margin="0,0,0,6">
+                                <Button Content="Guía de BIOS en PDF…" Command="{Binding BiosPdfCommand}" Padding="12,6" />
+                                <Button Content="Reiniciar a la BIOS…" Command="{Binding RebootToFirmwareCommand}" Padding="12,6" Margin="0,0,8,0" />
+                            </WrapPanel>
                             <TextBlock Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,6"
                                        Text="La guía en PDF solo incluye los ajustes que faltan o que no se pueden comprobar desde Windows, con las rutas de menú de tu placa y casillas para marcar." />
                             <ItemsControl ItemsSource="{Binding Bios}">
@@ -307,10 +483,15 @@
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
+                </DockPanel>
             </TabItem>
 
-            <!-- Monitor de temperaturas -->
             <TabItem Header="Temperaturas" DataContext="{Binding Monitor}">
+                <DockPanel Margin="28,22,28,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <TextBlock Text="Temperaturas" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Sensores en tiempo real, histórico, alertas y throttling." Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,12,4,4">
                         <Grid Margin="0,0,0,8">
@@ -386,10 +567,15 @@
                         <ItemsControl ItemsSource="{Binding AlertLog}" />
                     </StackPanel>
                 </ScrollViewer>
+                </DockPanel>
             </TabItem>
 
-            <!-- Pruebas de estrés y benchmark -->
             <TabItem Header="Pruebas" DataContext="{Binding Stress}">
+                <DockPanel Margin="28,22,28,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <TextBlock Text="Pruebas de estrés" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Comprueba la estabilidad con corte automático por temperatura y compara el rendimiento antes y después." Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,12,4,4">
                         <Grid Margin="0,0,0,8">
@@ -415,7 +601,7 @@
                                     <ComboBox ItemsSource="{Binding Labels}" SelectedItem="{Binding Label}" Width="230" Margin="0,0,12,0" />
                                     <CheckBox Content="Incluir disco (pregunta la carpeta)" IsChecked="{Binding BenchDisk}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <CheckBox Content="Incluir GPU (FurMark, si está instalado)" IsChecked="{Binding BenchGpu}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                                    <Button Content="Ejecutar benchmark…" Command="{Binding BenchmarkCommand}" Padding="12,6" />
+                                    <Button Content="Ejecutar benchmark…" Command="{Binding BenchmarkCommand}" Style="{StaticResource PrimaryButton}"  />
                                 </WrapPanel>
                                 <DataGrid ItemsSource="{Binding Comparison}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,10,0,0"
                                           HeadersVisibility="Column" GridLinesVisibility="None">
@@ -519,10 +705,15 @@
                         </ItemsControl>
                     </StackPanel>
                 </ScrollViewer>
+                </DockPanel>
             </TabItem>
 
-            <!-- Salud: discos, batería y visor de eventos -->
             <TabItem Header="Salud" DataContext="{Binding Health}">
+                <DockPanel Margin="28,22,28,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <TextBlock Text="Salud" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Estado de los discos, la batería y los errores registrados por Windows." Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,12,4,4">
                         <Grid Margin="0,0,0,10">
@@ -649,10 +840,15 @@
                         </ItemsControl>
                     </StackPanel>
                 </ScrollViewer>
+                </DockPanel>
             </TabItem>
 
-            <!-- Topología PCIe / USB -->
-            <TabItem Header="PCIe / USB" DataContext="{Binding Topology}">
+            <TabItem Header="Conexiones" DataContext="{Binding Topology}">
+                <DockPanel Margin="28,22,28,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <TextBlock Text="Conexiones" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Comprueba si cada tarjeta, SSD y dispositivo USB funciona a la velocidad que admite." Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,12,4,4">
                         <Grid Margin="0,0,0,10">
@@ -667,7 +863,7 @@
                                            Text="Para medir bajo carga: abre un juego o benchmark (o copia archivos grandes a un SSD) y pulsa «Medir bajo carga». PCTune leerá los enlaces durante 30 s y se quedará con el máximo." />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
-                                <Button Content="Medir bajo carga (30 s)" Command="{Binding MeasureCommand}" Margin="0,0,8,0" Padding="12,6" />
+                                <Button Content="Medir bajo carga (30 s)" Command="{Binding MeasureCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"  />
                                 <Button Content="Cancelar" Command="{Binding CancelCommand}" Margin="0,0,8,0" Padding="12,6" />
                                 <Button Content="Escanear" Command="{Binding ScanCommand}" Padding="12,6" />
                             </StackPanel>
@@ -765,14 +961,19 @@
                         </ItemsControl>
                     </StackPanel>
                 </ScrollViewer>
+                </DockPanel>
             </TabItem>
 
-            <!-- Drivers y periféricos -->
             <TabItem Header="Drivers y periféricos" DataContext="{Binding DriversTools}">
+                <DockPanel Margin="28,22,28,0">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <TextBlock Text="Drivers y periféricos" Style="{StaticResource PageTitle}" />
+                        <TextBlock Text="Actualizaciones oficiales, ajustes de periféricos y limpieza de drivers antiguos." Style="{StaticResource PageSubtitle}" />
+                    </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,12,4,4">
                         <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <CheckBox IsChecked="{Binding CreateRestorePoint}" Margin="0,4,0,10" Content="Crear punto de restauración antes de cada cambio (recomendado)" />
+                        <CheckBox IsChecked="{Binding CreateRestorePoint}" Margin="0,4,0,10"><TextBlock Text="Crear punto de restauración antes de cada cambio (recomendado)" TextWrapping="Wrap" /></CheckBox>
 
                         <!-- Actualizaciones -->
                         <TextBlock Text="Actualizar drivers (solo fuentes oficiales)" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
@@ -823,7 +1024,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="Periféricos (reversibles)" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="Aplicar marcados…" Command="{Binding ApplyPeripheralsCommand}" Padding="12,6" />
+                            <Button Grid.Column="1" Content="Aplicar marcados…" Command="{Binding ApplyPeripheralsCommand}" Style="{StaticResource PrimaryButton}" />
                         </Grid>
                         <ItemsControl ItemsSource="{Binding Peripherals}">
                             <ItemsControl.ItemTemplate>
@@ -900,45 +1101,10 @@
                         </DataGrid>
                     </StackPanel>
                 </ScrollViewer>
-            </TabItem>
-
-            <!-- Drivers -->
-            <TabItem Header="Lista de drivers">
-                <DockPanel Margin="4,12,4,4">
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock Text="Buscar:" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <TextBox Width="320" Text="{Binding DriverFilter, UpdateSourceTrigger=PropertyChanged}" />
-                        <CheckBox Content="Solo sin firma" IsChecked="{Binding OnlyUnsigned}" Margin="16,0,0,0" VerticalAlignment="Center" />
-                    </StackPanel>
-                    <DataGrid ItemsSource="{Binding DriversView}" AutoGenerateColumns="False" IsReadOnly="True"
-                              CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="None">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Dispositivo" Binding="{Binding DeviceName}" Width="2*" />
-                            <DataGridTextColumn Header="Clase" Binding="{Binding DeviceClass}" Width="*" />
-                            <DataGridTextColumn Header="Proveedor" Binding="{Binding Provider}" Width="*" />
-                            <DataGridTextColumn Header="Versión" Binding="{Binding Version}" Width="Auto" />
-                            <DataGridTextColumn Header="Fecha" Binding="{Binding Date, StringFormat=d}" Width="Auto" />
-                            <DataGridCheckBoxColumn Header="Firmado" Binding="{Binding IsSigned}" Width="Auto" />
-                            <DataGridTextColumn Header="INF" Binding="{Binding InfName}" Width="Auto" />
-                            <DataGridTextColumn Header="ID de hardware" Binding="{Binding HardwareId}" Width="2*" />
-                        </DataGrid.Columns>
-                    </DataGrid>
                 </DockPanel>
             </TabItem>
 
-            <!-- Problemas -->
-            <TabItem Header="Dispositivos con problemas">
-                <Grid Margin="4,12,4,4">
-                    <DataGrid ItemsSource="{Binding ProblemDevices}" AutoGenerateColumns="False" IsReadOnly="True"
-                              HeadersVisibility="Column" GridLinesVisibility="None">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Dispositivo" Binding="{Binding Name}" Width="*" />
-                            <DataGridTextColumn Header="Problema" Binding="{Binding Description}" Width="2*" />
-                            <DataGridTextColumn Header="ID" Binding="{Binding DeviceId}" Width="*" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-        </TabControl>
-    </DockPanel>
+            </TabControl>
+        </Grid>
+    </Grid>
 </Window>

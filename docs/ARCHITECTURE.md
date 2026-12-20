@@ -1,5 +1,11 @@
 # Arquitectura
 
+## Interfaz
+
+- Navegación lateral con 8 secciones: Inicio, Hardware, Rendimiento, Temperaturas, Pruebas, Salud, Conexiones y Drivers y periféricos. Cada página tiene título y descripción.
+- Inicio: tarjetas de estado (temperatura de CPU y GPU, salud, hallazgos), resumen del equipo, qué revisar y accesos rápidos.
+- Estilos en `App.xaml`: acento violeta `#6E56CF` (texto blanco con contraste 5,4:1), tarjetas y superficies semitransparentes que funcionan en modo claro y oscuro (tema Fluent, `ThemeMode="System"`), botón principal para la acción destacada de cada página.
+
 ## Por qué WPF
 
 WPF funciona igual en Windows 10 y 11 sin depender del runtime de Windows App SDK ni de empaquetado MSIX, y es maduro para tablas, gráficas y herramientas de sistema. Con .NET 9 o posterior admite el tema Fluent (`ThemeMode="System"`), que sigue el modo claro u oscuro de Windows.

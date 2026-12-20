@@ -42,6 +42,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public TopologyViewModel Topology { get; } = new();
 
+    private int _page;
+    /// <summary>Página seleccionada en la navegación lateral.</summary>
+    public int Page { get => _page; set => Set(ref _page, value); }
+
+    /// <summary>Accesos rápidos de Inicio: el parámetro es el índice de la página.</summary>
+    public ICommand NavigateCommand => new NavCommand(i => Page = i);
+
+    public string Version => "Versión " + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "");
+
+    public string FindingsCount => Findings.Count.ToString(System.Globalization.CultureInfo.CurrentCulture);
+
     public MonitorViewModel Monitor { get; } = new();
 
     public HealthViewModel Health { get; } = new();
@@ -104,6 +115,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             // Glifos de Segoe Fluent Icons / MDL2: Error, Warning, Info
             f.Severity switch { FindingSeverity.Critical => "\uEA39", FindingSeverity.Warning => "\uE7BA", _ => "\uE946" }, f.Title, f.Detail)));
         Reset(Issues, r.Issues);
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FindingsCount)));
         Reset(ProblemDevices, r.ProblemDevices);
         Reset(_drivers, r.Drivers);
         _ = Profiles.RefreshAsync(); // la vista previa usa CPU, RAM y firmware detectados
