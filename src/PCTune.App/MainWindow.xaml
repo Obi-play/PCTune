@@ -767,8 +767,143 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- Drivers y periféricos -->
+            <TabItem Header="Drivers y periféricos" DataContext="{Binding DriversTools}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,12,4,4">
+                        <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <CheckBox IsChecked="{Binding CreateRestorePoint}" Margin="0,4,0,10" Content="Crear punto de restauración antes de cada cambio (recomendado)" />
+
+                        <!-- Actualizaciones -->
+                        <TextBlock Text="Actualizar drivers (solo fuentes oficiales)" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Opacity="0.75" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Text="PCTune no descarga drivers por su cuenta: abre la web oficial de cada fabricante o Windows Update, que los instala firmados. Los firmwares de disco y BIOS se actualizan con la herramienta del fabricante." />
+                        <ItemsControl ItemsSource="{Binding Sources}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:DriverSourceRow}">
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock TextWrapping="Wrap"><Run Text="{Binding Category, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding Device, Mode=OneWay}" /></TextBlock>
+                                            <TextBlock Opacity="0.7" TextWrapping="Wrap"><Run Text="Instalado: " /><Run Text="{Binding Installed, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Hint, Mode=OneWay}" /></TextBlock>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Command="{Binding OpenCommand}" Padding="10,4" Margin="8,0,0,0" VerticalAlignment="Top">
+                                            <TextBlock><Run Text="Web de " /><Run Text="{Binding Vendor, Mode=OneWay}" /></TextBlock>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid Margin="0,6,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding WuStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Content="Buscar en Windows Update" Command="{Binding SearchWuCommand}" Padding="10,4" Margin="8,0,0,0" />
+                                <Button Content="Abrir actualizaciones opcionales" Command="{Binding OptionalUpdatesCommand}" Padding="10,4" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding WindowsUpdate}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock TextWrapping="Wrap"><Run Text="• " /><Run Text="{Binding Title, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding Class, Mode=OneWay}" /><Run Text=", " /><Run Text="{Binding Date, Mode=OneWay}" /><Run Text=")" /></TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Periféricos -->
+                        <Grid Margin="0,16,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Periféricos (reversibles)" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="Aplicar marcados…" Command="{Binding ApplyPeripheralsCommand}" Padding="12,6" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Peripherals}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:PlanItemRow}">
+                                    <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="6" BorderThickness="1"
+                                            Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Top" Margin="0,0,8,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Change}" Opacity="0.85" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Note}" Opacity="0.7" TextWrapping="Wrap" FontSize="12" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Scope}" Opacity="0.6" FontSize="12" Margin="8,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Audio" FontWeight="SemiBold" Margin="0,6,0,4" />
+                        <WrapPanel>
+                            <ComboBox ItemsSource="{Binding AudioOutputs}" SelectedItem="{Binding AudioSelected}" DisplayMemberPath="Name" Width="360" Margin="0,0,8,0" />
+                            <Button Content="Usar como salida predeterminada…" Command="{Binding SetAudioCommand}" Padding="10,4" Margin="0,0,8,0" />
+                            <Button Content="Frecuencia de muestreo (panel de Sonido)" Command="{Binding SoundPanelCommand}" Padding="10,4" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding AudioFormat}" Opacity="0.75" Margin="0,4,0,0" />
+                        <TextBlock Opacity="0.65" FontSize="12" TextWrapping="Wrap"
+                                   Text="La frecuencia de muestreo se elige en Sonido > dispositivo > Propiedades > Opciones avanzadas (48000 Hz suele ser lo más compatible)." />
+
+                        <!-- Limpieza -->
+                        <Grid Margin="0,16,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Limpieza de drivers antiguos o sin uso" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Content="Analizar" Command="{Binding ScanStoreCommand}" Padding="10,4" Margin="8,0,0,0" />
+                                <Button Content="Marcar versiones antiguas" Command="{Binding SelectOldCommand}" Padding="10,4" Margin="8,0,0,0" />
+                                <Button Content="Quitar marcados…" Command="{Binding RemoveCommand}" Padding="10,4" Margin="8,0,0,0" />
+                                <Button Content="Deshacer última limpieza…" Command="{Binding UndoCleanupCommand}" Padding="10,4" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding StoreSummary}" Opacity="0.75" TextWrapping="Wrap" Margin="0,0,0,4" />
+                        <CheckBox Content="Mostrar también los que se conservan" IsChecked="{Binding ShowAll}" Margin="0,0,0,6" />
+                        <DataGrid ItemsSource="{Binding Packages}" AutoGenerateColumns="False" HeadersVisibility="Column" GridLinesVisibility="None" MaxHeight="420" CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanSelect}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Driver" Binding="{Binding Original}" Width="2*" IsReadOnly="True" />
+                                <DataGridTextColumn Header="Proveedor" Binding="{Binding Provider}" Width="*" IsReadOnly="True" />
+                                <DataGridTextColumn Header="Clase" Binding="{Binding Class}" Width="Auto" IsReadOnly="True" />
+                                <DataGridTextColumn Header="Fecha" Binding="{Binding Date}" Width="Auto" IsReadOnly="True" />
+                                <DataGridTextColumn Header="Versión" Binding="{Binding Version}" Width="Auto" IsReadOnly="True" />
+                                <DataGridTextColumn Header="Paquete" Binding="{Binding Published}" Width="Auto" IsReadOnly="True" />
+                                <DataGridTemplateColumn Header="Motivo" Width="2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Reason}" ToolTip="{Binding Explanation}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- Drivers -->
-            <TabItem Header="Drivers">
+            <TabItem Header="Lista de drivers">
                 <DockPanel Margin="4,12,4,4">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                         <TextBlock Text="Buscar:" VerticalAlignment="Center" Margin="0,0,8,0" />

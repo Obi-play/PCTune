@@ -5,7 +5,12 @@ using PCTune.Core.Models;
 namespace PCTune.Core.Profiles;
 
 /// <summary>Lista CERRADA de ajustes de Windows que PCTune sabe aplicar y deshacer.</summary>
-public enum TweakId { PowerPlan, Hags, FastStartup, SleepTimeoutAc, HibernateTimeoutAc, GameMode, ObsGpuPreference }
+public enum TweakId
+{
+    PowerPlan, Hags, FastStartup, SleepTimeoutAc, HibernateTimeoutAc, GameMode, ObsGpuPreference,
+    // Periféricos (etapa 8)
+    RefreshRate, MouseAcceleration, DefaultAudioOutput, UsbSelectiveSuspend,
+}
 
 /// <summary>User = lo aplica la app (HKCU, sin privilegios). Machine = lo aplica PCTune.Service.</summary>
 public enum TweakScope { User, Machine }
@@ -97,7 +102,9 @@ public sealed class ChangeRecord
 public sealed record PlanItem(
     TweakId Tweak, string Name, TweakScope Scope, string Target,
     string? CurrentRaw, string CurrentText, string TargetText,
-    bool AlreadyApplied, bool Optional, string? Warning, bool RequiresReboot, string? Unavailable);
+    bool AlreadyApplied, bool Optional, string? Warning, bool RequiresReboot, string? Unavailable,
+    /// <summary>Parámetro del ajuste (p. ej. la pantalla en RefreshRate). Se guarda en el registro para deshacer.</summary>
+    string? Param = null);
 
 public sealed record BiosItem(string Id, string Name, string Detail);
 

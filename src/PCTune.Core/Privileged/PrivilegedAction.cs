@@ -20,4 +20,8 @@ public enum PrivilegedAction
 
     /// <summary>Deshacer un cambio usando el valor anterior guardado en el registro del propio servicio.</summary>
     RevertChange = 3,
+
+    /// <summary>Quitar un paquete de driver de terceros que no usa ningún dispositivo conectado. Antes se exporta
+    /// una copia para poder restaurarlo. Nunca con /force ni sobre clases del sistema.</summary>
+    RemoveDriverPackage = 4,
 }

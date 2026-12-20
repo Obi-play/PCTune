@@ -32,6 +32,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ExportCommand = new RelayCommand(ExportAsync, () => !IsBusy && _report is not null);
         Profiles = new ProfilesViewModel(() => _report);
         Stress = new StressViewModel(Monitor);
+        DriversTools = new DriversViewModel(() => _report, () => Profiles.ReloadHistory());
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -48,6 +49,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ProfilesViewModel Profiles { get; }
 
     public StressViewModel Stress { get; }
+
+    public DriversViewModel DriversTools { get; }
 
     public ObservableCollection<ReportGroup> Groups { get; } = [];
     public ObservableCollection<FindingItem> Findings { get; } = [];
@@ -104,6 +107,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Reset(ProblemDevices, r.ProblemDevices);
         Reset(_drivers, r.Drivers);
         _ = Profiles.RefreshAsync(); // la vista previa usa CPU, RAM y firmware detectados
+        _ = DriversTools.RefreshAsync();
     }
 
     private async Task ExportAsync()

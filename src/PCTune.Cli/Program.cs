@@ -19,6 +19,43 @@ if (Has("pci-raw"))
     return;
 }
 
+// Drivers y periféricos (solo lectura: los cambios se hacen en la app, con confirmación).
+if (Has("drivers"))
+{
+    var hw = new HardwareScanner().Scan(progress);
+    Console.WriteLine("== Dónde actualizar (fuentes oficiales) ==");
+    foreach (var s in PCTune.Core.Drivers.DriverUpdates.Sources(hw, PCTune.Core.Drivers.DriverLinks.LoadDefault()))
+        Console.WriteLine($"  {s.Category}: {s.Device} · {s.InstalledVersion} ({s.InstalledDate:d}) → {s.Vendor}: {s.Url}");
+    if (Has("--windows-update"))
+    {
+        Console.WriteLine("== Windows Update ==");
+        var wu = PCTune.Core.Drivers.DriverUpdates.SearchWindowsUpdate();
+        foreach (var u in wu) Console.WriteLine($"  {u.Title} ({u.Class}, {u.Date:d})");
+        if (wu.Count == 0) Console.WriteLine("  Sin drivers pendientes.");
+    }
+    var store = PCTune.Core.Drivers.DriverStore.Analyze();
+    Console.WriteLine($"== Almacén de drivers: {store.Count} paquetes de terceros ==");
+    foreach (var g in store.GroupBy(s => s.Reason).OrderByDescending(g => g.Key))
+    {
+        Console.WriteLine($"  {g.Key}: {g.Count()}");
+        if (g.Key != PCTune.Core.Drivers.CleanupReason.None)
+            foreach (var s in g.Take(15))
+                Console.WriteLine($"     {s.Package.PublishedName,-11} {s.Package.OriginalName,-28} {s.Package.Provider,-30} {s.Package.Class,-12} {s.Package.Date:d} · {s.Explanation}");
+    }
+    return;
+}
+
+if (Has("perifericos"))
+{
+    var hw = new HardwareScanner().Scan();
+    foreach (var i in PCTune.Core.Peripherals.PeripheralsPlanner.Build(hw))
+        Console.WriteLine($"  [{(i.AlreadyApplied ? "ok" : i.Unavailable is null ? "cambia" : "no disp.")}] {i.Name}: {i.CurrentText} → {i.TargetText}");
+    Console.WriteLine("Salidas de audio:");
+    foreach (var o in PCTune.Core.Peripherals.AudioDevices.Outputs())
+        Console.WriteLine($"  {(o.IsDefault ? "*" : " ")} {o.Name}: {o.SampleRate} Hz · {o.BitsPerSample} bits · {o.Channels} canales");
+    return;
+}
+
 // Prueba de estrés o benchmark de CPU integrados, con el mismo vigilante de temperatura que la app.
 //   pctune-cli estres --segundos 60      pctune-cli benchmark [--etiqueta antes|después]
 if (Has("estres") || Has("benchmark"))

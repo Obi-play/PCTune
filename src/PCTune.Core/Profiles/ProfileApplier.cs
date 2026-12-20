@@ -41,13 +41,18 @@ public sealed class ProfileApplier(IServiceGateway service, ChangeJournal userJo
         if (items.Count == 0) return new ApplyOutcome(true, "No hay nada que cambiar: el equipo ya cumple el perfil.", [], false);
 
         var tx = Guid.NewGuid().ToString("N");
-        if (createRestorePoint) progress?.Report("Creando punto de restauración… (puede tardar un minuto)");
-        var rp = service.Send(new ServiceRequest(MachineChanges.RestorePointCommand, Transaction: tx, Profile: profile.Name,
-            Description: $"PCTune: {profile.Name}", WithRestorePoint: createRestorePoint));
-        if (rp is null) return Fail("El servicio de PCTune no está en marcha: no se ha cambiado nada. Instálalo con scripts\\instalar-servicio.ps1.");
-        if (!rp.Ok) return new ApplyOutcome(false, (rp.Error ?? "No se pudo crear el punto de restauración.") + " No se ha cambiado nada.", [], false, rp.RestorePointFailed);
-
-        var done = new List<ChangeRecord> { rp.Change! };
+        var done = new List<ChangeRecord>();
+        // Sin servicio solo se pueden hacer cambios de tu usuario y sin punto de restauración (decisión del usuario).
+        if (createRestorePoint || items.Any(i => i.Scope == TweakScope.Machine))
+        {
+            if (createRestorePoint) progress?.Report("Creando punto de restauración… (puede tardar un minuto)");
+            var rp = service.Send(new ServiceRequest(MachineChanges.RestorePointCommand, Transaction: tx, Profile: profile.Name,
+                Description: $"PCTune: {profile.Name}", WithRestorePoint: createRestorePoint));
+            if (rp is null) return Fail("El servicio de PCTune no está en marcha: no se ha cambiado nada. Instálalo con scripts\\instalar-servicio.ps1."
+                + (items.All(i => i.Scope == TweakScope.User) ? " Estos cambios son solo de tu usuario: si desmarcas el punto de restauración, se pueden aplicar sin el servicio." : ""));
+            if (!rp.Ok) return new ApplyOutcome(false, (rp.Error ?? "No se pudo crear el punto de restauración.") + " No se ha cambiado nada.", [], false, rp.RestorePointFailed);
+            done.Add(rp.Change!);
+        }
         // El plan de energía va primero: los tiempos de suspensión se aplican sobre el plan activo.
         foreach (var item in items.Where(i => i.Scope == TweakScope.Machine).OrderBy(i => i.Tweak == TweakId.PowerPlan ? 0 : 1))
         {
@@ -62,7 +67,7 @@ public sealed class ProfileApplier(IServiceGateway service, ChangeJournal userJo
             progress?.Report($"Aplicando: {item.Name}…");
             try
             {
-                var tweak = _tweaks(item.Tweak, null);
+                var tweak = _tweaks(item.Tweak, item.Param);
                 var before = tweak.ReadRaw();
                 var after = tweak.ToRaw(item.Target);
                 tweak.WriteRaw(after);
@@ -72,7 +77,7 @@ public sealed class ProfileApplier(IServiceGateway service, ChangeJournal userJo
                     Profile = profile.Name,
                     Scope = TweakScope.User,
                     Action = item.Tweak.ToString(),
-                    Target = (tweak as GpuPreferenceTweak)?.ExePath,
+                    Target = item.Param ?? (tweak as GpuPreferenceTweak)?.ExePath,
                     Before = before,
                     After = after,
                     Description = $"{tweak.Name}: {tweak.Display(before)} → {tweak.DisplayTarget(item.Target)}",
@@ -88,11 +93,42 @@ public sealed class ProfileApplier(IServiceGateway service, ChangeJournal userJo
         }
 
         var reboot = done.Any(c => c.RequiresReboot);
-        return new ApplyOutcome(true, $"Perfil \"{profile.Name}\" aplicado: {done.Count - 1} cambio(s)." + (reboot ? " Reinicia para que todos surtan efecto." : ""), done, reboot);
+        var changed = done.Count(c => !MachineChanges.IsMarker(c.Action));
+        return new ApplyOutcome(true, $"«{profile.Name}» aplicado: {changed} cambio(s)." + (reboot ? " Reinicia para que todos surtan efecto." : ""), done, reboot);
 
         static ApplyOutcome Fail(string message) => new(false, message, [], false);
         static ApplyOutcome Partial(List<ChangeRecord> done, string error) =>
-            new(false, $"Se detuvo en un cambio ({error}). Los {done.Count - 1} cambio(s) anteriores están registrados y puedes deshacerlos desde el historial.", done, done.Any(c => c.RequiresReboot));
+            new(false, $"Se detuvo en un cambio ({error}). Los {done.Count(c => !MachineChanges.IsMarker(c.Action))} cambio(s) anteriores están registrados y puedes deshacerlos desde el historial.", done, done.Any(c => c.RequiresReboot));
+    }
+
+    public const string DriverCleanupName = "Limpieza de drivers";
+
+    /// <summary>
+    /// Quita paquetes de driver uno a uno con el servicio (que hace copia de cada uno). Va en el mismo historial
+    /// que los perfiles, así que se deshace igual: el servicio vuelve a instalar las copias.
+    /// </summary>
+    public ApplyOutcome RemoveDrivers(IReadOnlyList<string> publishedNames, IProgress<string>? progress = null, bool createRestorePoint = true)
+    {
+        if (publishedNames.Count == 0) return new ApplyOutcome(true, "No hay drivers seleccionados.", [], false);
+        var tx = Guid.NewGuid().ToString("N");
+        if (createRestorePoint) progress?.Report("Creando punto de restauración… (puede tardar un minuto)");
+        var rp = service.Send(new ServiceRequest(MachineChanges.RestorePointCommand, Transaction: tx, Profile: DriverCleanupName,
+            Description: "PCTune: " + DriverCleanupName, WithRestorePoint: createRestorePoint));
+        if (rp is null) return new ApplyOutcome(false, "El servicio de PCTune no está en marcha: no se ha quitado nada. Instálalo con scripts\\instalar-servicio.ps1.", [], false);
+        if (!rp.Ok) return new ApplyOutcome(false, (rp.Error ?? "No se pudo crear el punto de restauración.") + " No se ha quitado nada.", [], false, rp.RestorePointFailed);
+
+        var done = new List<ChangeRecord> { rp.Change! };
+        var failed = new List<string>();
+        foreach (var name in publishedNames)
+        {
+            progress?.Report($"Copiando y quitando {name}…");
+            var r = service.Send(new ServiceRequest(MachineChanges.RemoveDriverCommand, Target: name, Transaction: tx, Profile: DriverCleanupName));
+            if (r is { Ok: true }) done.Add(r.Change!);
+            else failed.Add($"{name}: {r?.Error ?? "el servicio no respondió"}");
+        }
+        var message = $"Quitados {done.Count - 1} de {publishedNames.Count} paquete(s). Se guardó una copia de cada uno: puedes restaurarlos con «Deshacer»."
+                      + (failed.Count > 0 ? "\n\nNo se quitaron:\n" + string.Join("\n", failed) : "");
+        return new ApplyOutcome(failed.Count == 0, message, done, false);
     }
 
     /// <summary>Historial combinado (app + servicio) agrupado por operación, más reciente primero.</summary>
@@ -107,17 +143,21 @@ public sealed class ProfileApplier(IServiceGateway service, ChangeJournal userJo
     {
         var tx = Guid.NewGuid().ToString("N");
         var name = UndoPrefix + transaction.Profile;
-        if (createRestorePoint) progress?.Report("Creando punto de restauración antes de deshacer…");
-        var rp = service.Send(new ServiceRequest(MachineChanges.RestorePointCommand, Transaction: tx, Profile: name,
-            Description: $"PCTune: {name}", WithRestorePoint: createRestorePoint));
-        if (rp is null) return new(false, "El servicio de PCTune no está en marcha: no se puede deshacer.", [], false);
-        if (!rp.Ok) return new(false, (rp.Error ?? "No se pudo crear el punto de restauración.") + " No se ha deshecho nada.", [], false, rp.RestorePointFailed);
-
-        var reverted = new List<ChangeRecord> { rp.Change! };
         var pending = transaction.Changes
             .Where(c => c.RevertedAt is null && !MachineChanges.IsMarker(c.Action))
             .OrderByDescending(c => c.Time)
             .ToList();
+        var reverted = new List<ChangeRecord>();
+        if (createRestorePoint || pending.Any(c => c.Scope == TweakScope.Machine))
+        {
+            if (createRestorePoint) progress?.Report("Creando punto de restauración antes de deshacer…");
+            var rp = service.Send(new ServiceRequest(MachineChanges.RestorePointCommand, Transaction: tx, Profile: name,
+                Description: $"PCTune: {name}", WithRestorePoint: createRestorePoint));
+            if (rp is null) return new(false, "El servicio de PCTune no está en marcha: no se puede deshacer."
+                + (pending.All(c => c.Scope == TweakScope.User) ? " Son cambios de tu usuario: desmarca el punto de restauración para deshacerlos sin el servicio." : ""), [], false);
+            if (!rp.Ok) return new(false, (rp.Error ?? "No se pudo crear el punto de restauración.") + " No se ha deshecho nada.", [], false, rp.RestorePointFailed);
+            reverted.Add(rp.Change!);
+        }
 
         foreach (var c in pending)
         {

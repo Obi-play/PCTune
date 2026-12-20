@@ -88,6 +88,44 @@ internal static class DeviceTree
         finally { SetupDiDestroyDeviceInfoList(set); }
     }
 
+    /// <summary>Dispositivo con su paquete de driver y fechas de conexión (incluidos los no conectados ahora).</summary>
+    public sealed record DriverUse(string InstanceId, string Name, string? Class, string? InfPath, bool IsPresent, DateTime? LastArrival, DateTime? LastRemoval);
+
+    private static readonly DevPropKey InfPathKey = new(new Guid("a8b865dd-2e3d-4094-ad97-e593a70c75d6"), 5);
+    private static readonly DevPropKey IsPresentKey = new(new Guid("540b947e-8b40-45bc-a8a2-6a0b894cbda2"), 5);
+    private static readonly DevPropKey LastArrivalKey = new(new Guid("83da6326-97a6-4088-9453-a1923f573b29"), 102);
+    private static readonly DevPropKey LastRemovalKey = new(new Guid("83da6326-97a6-4088-9453-a1923f573b29"), 103);
+
+    /// <summary>Todos los dispositivos que Windows recuerda (también los desconectados), con su INF y fechas.</summary>
+    public static List<DriverUse> EnumerateDriverUse()
+    {
+        var set = SetupDiGetClassDevsW(IntPtr.Zero, null, IntPtr.Zero, DigcfAllClasses); // sin DIGCF_PRESENT
+        if (set == InvalidHandle) return [];
+        try
+        {
+            var list = new List<DriverUse>();
+            var data = new SpDevinfoData { CbSize = (uint)Marshal.SizeOf<SpDevinfoData>() };
+            for (uint i = 0; SetupDiEnumDeviceInfo(set, i, ref data); i++)
+            {
+                var node = Read(set, ref data);
+                if (node is null) continue;
+                var present = GetRaw(set, ref data, IsPresentKey, out _) is { Length: > 0 } p && p[0] != 0;
+                list.Add(new DriverUse(node.InstanceId, node.Name, node.Class, GetString(set, ref data, InfPathKey), present,
+                    GetFileTime(set, ref data, LastArrivalKey), GetFileTime(set, ref data, LastRemovalKey)));
+            }
+            return list;
+        }
+        finally { SetupDiDestroyDeviceInfoList(set); }
+    }
+
+    private static DateTime? GetFileTime(IntPtr set, ref SpDevinfoData data, DevPropKey key)
+    {
+        var raw = GetRaw(set, ref data, key, out var type);
+        if (raw is not { Length: >= 8 } || type != 0x10) return null; // DEVPROP_TYPE_FILETIME
+        var ft = BitConverter.ToInt64(raw, 0);
+        return ft > 0 ? DateTime.FromFileTimeUtc(ft).ToLocalTime() : null;
+    }
+
     /// <summary>Rutas de interfaz de un GUID de interfaz (p. ej. concentradores USB) junto al nodo del dispositivo.</summary>
     public static List<(string Path, DeviceNode Node)> EnumerateInterfaces(Guid interfaceGuid)
     {

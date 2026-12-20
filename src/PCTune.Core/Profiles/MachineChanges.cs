@@ -21,11 +21,13 @@ public sealed record ServiceResponse(bool Ok, string? Error = null, ChangeRecord
 /// Para deshacer usa SOLO los valores de su propio registro, nunca valores enviados por el cliente.
 /// </summary>
 public sealed class MachineChanges(ChangeJournal journal, Func<string, (bool Ok, string Message)>? createRestorePoint = null,
-    Func<TweakId, ITweak>? tweakFactory = null)
+    Func<TweakId, ITweak>? tweakFactory = null, Drivers.IDriverStoreOps? driverOps = null, string? driverBackupRoot = null)
 {
     private readonly Func<string, (bool, string)> _restorePoint = createRestorePoint ?? RestorePoint.Create;
     private readonly Func<TweakId, ITweak> _tweaks = tweakFactory ?? (id => Tweaks.Create(id));
     private readonly object _lock = new();
+    private readonly Drivers.IDriverStoreOps _drivers = driverOps ?? new Drivers.PnpUtilDriverOps();
+    private readonly string _backupRoot = driverBackupRoot ?? Drivers.PnpUtilDriverOps.BackupRoot;
 
     /// <summary>Inicia una operación: con punto de restauración o, si el usuario lo elige, sin él.</summary>
     public const string RestorePointCommand = "restorepoint";
@@ -36,6 +38,7 @@ public sealed class MachineChanges(ChangeJournal journal, Func<string, (bool Ok,
         action is nameof(PrivilegedAction.CreateRestorePoint) or NoRestorePointMarker;
     public const string ApplyCommand = "apply";
     public const string RevertCommand = "revert";
+    public const string RemoveDriverCommand = "driver-remove";
 
     public ServiceResponse Handle(ServiceRequest r)
     {
@@ -48,6 +51,7 @@ public sealed class MachineChanges(ChangeJournal journal, Func<string, (bool Ok,
                     RestorePointCommand => CreateRestorePoint(r),
                     ApplyCommand => Apply(r),
                     RevertCommand => Revert(r),
+                    RemoveDriverCommand => RemoveDriver(r),
                     _ => new ServiceResponse(false, "Comando no permitido."),
                 };
             }
@@ -113,6 +117,33 @@ public sealed class MachineChanges(ChangeJournal journal, Func<string, (bool Ok,
         return new ServiceResponse(true, Change: record);
     }
 
+    /// <summary>Quita un paquete de driver (Target = oemN.inf) tras comprobar que ningún dispositivo conectado lo usa y hacer copia.</summary>
+    private ServiceResponse RemoveDriver(ServiceRequest r)
+    {
+        if (r.Target is null || !Drivers.DriverStore.IsValidPublishedName(r.Target)) return new ServiceResponse(false, "Paquete no válido.");
+        if (string.IsNullOrWhiteSpace(r.Transaction) || !HasStarted(r.Transaction))
+            return new ServiceResponse(false, "La operación no se ha iniciado (falta el paso del punto de restauración): no se cambia nada.");
+        if (_drivers.CheckRemovable(r.Target) is { } why) return new ServiceResponse(false, why);
+
+        var id = Guid.NewGuid().ToString("N");
+        var backup = Path.Combine(_backupRoot, id);
+        var original = _drivers.Remove(r.Target, backup);
+        var record = new ChangeRecord
+        {
+            Id = id,
+            TransactionId = r.Transaction,
+            Profile = Clean(r.Profile),
+            Scope = TweakScope.Machine,
+            Action = nameof(PrivilegedAction.RemoveDriverPackage),
+            Target = r.Target.ToLowerInvariant(),
+            Before = backup,
+            After = null,
+            Description = $"Driver quitado: {original} ({r.Target.ToLowerInvariant()}). Copia guardada para restaurarlo.",
+        };
+        journal.Add(record);
+        return new ServiceResponse(true, Change: record);
+    }
+
     private ServiceResponse Revert(ServiceRequest r)
     {
         var record = journal.Load().FirstOrDefault(c => c.Id == r.ChangeId);
@@ -121,7 +152,15 @@ public sealed class MachineChanges(ChangeJournal journal, Func<string, (bool Ok,
         if (string.IsNullOrWhiteSpace(r.Transaction) || !HasStarted(r.Transaction))
             return new ServiceResponse(false, "La operación de deshacer no se ha iniciado: no se cambia nada.");
 
-        if (!IsMarker(record.Action))
+        if (record.Action == nameof(PrivilegedAction.RemoveDriverPackage))
+        {
+            // Solo copias dentro de la carpeta protegida del servicio.
+            var full = Path.GetFullPath(record.Before ?? "");
+            if (!full.StartsWith(Path.GetFullPath(_backupRoot) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(full))
+                return new ServiceResponse(false, "La copia del driver no está disponible.");
+            _drivers.Restore(full);
+        }
+        else if (!IsMarker(record.Action))
         {
             if (!Enum.TryParse<TweakId>(record.Action, out var id)) return new ServiceResponse(false, "Acción desconocida.");
             var tweak = _tweaks(id);

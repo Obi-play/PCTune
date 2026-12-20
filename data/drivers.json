@@ -1,0 +1,25 @@
+{
+  // Dónde descargar drivers oficiales. PCTune no descarga drivers por su cuenta: abre la página oficial.
+  // "vendorIds": Vendor ID PCI (VEN_xxxx) o USB (VID_xxxx). "url": {model} se sustituye por el modelo de la placa.
+  "schema": 1,
+  "boards": [
+    { "match": "Micro-Star|\\bMSI\\b", "name": "MSI", "url": "https://www.msi.com/Motherboard/{model-dashes}/support" },
+    { "match": "ASUSTeK|\\bASUS\\b", "name": "ASUS", "url": "https://www.asus.com/support/search-result/?keyword={model}" },
+    { "match": "Gigabyte|AORUS", "name": "Gigabyte", "url": "https://www.gigabyte.com/Search?kw={model}" },
+    { "match": "ASRock", "name": "ASRock", "url": "https://www.asrock.com/support/index.asp?cat=Drivers" }
+  ],
+  "vendors": [
+    { "name": "NVIDIA", "vendorIds": [ "10DE" ], "url": "https://www.nvidia.com/es-es/drivers/", "tool": "NVIDIA App avisa de las versiones nuevas del driver." },
+    { "name": "AMD", "vendorIds": [ "1002", "1022" ], "url": "https://www.amd.com/es/support/download/drivers.html", "tool": "AMD Software: Adrenalin Edition (gráficas) o los drivers de chipset de la web de AMD." },
+    { "name": "Intel", "vendorIds": [ "8086" ], "url": "https://www.intel.com/content/www/us/en/support/intel-driver-support-assistant.html", "tool": "Intel Driver & Support Assistant detecta lo que falta." },
+    { "name": "Realtek", "vendorIds": [ "10EC", "0BDA" ], "url": "https://www.realtek.com/Download/Overview", "tool": "Para audio y red integrados, mejor la versión de la web de tu placa." },
+    { "name": "Qualcomm / Killer", "vendorIds": [ "168C", "1969", "17CB" ], "url": "https://www.intel.com/content/www/us/en/download/19779/intel-killer-performance-suite.html" },
+    { "name": "MediaTek", "vendorIds": [ "14C3", "0E8D" ], "url": "https://www.mediatek.com/products/connectivity-and-networking" },
+    { "name": "ASMedia", "vendorIds": [ "1B21" ], "url": "https://www.asmedia.com.tw/", "tool": "Descárgalo desde la web de tu placa." },
+    { "name": "Logitech", "vendorIds": [ "046D" ], "url": "https://www.logitechg.com/es-es/innovation/g-hub.html" },
+    { "name": "Razer", "vendorIds": [ "1532" ], "url": "https://www.razer.com/synapse-4" },
+    { "name": "Corsair", "vendorIds": [ "1B1C" ], "url": "https://www.corsair.com/es/es/s/downloads" },
+    { "name": "SteelSeries", "vendorIds": [ "1038" ], "url": "https://steelseries.com/gg" },
+    { "name": "HyperX", "vendorIds": [ "0951", "03F0" ], "url": "https://hyperx.com/pages/ngenuity" }
+  ]
+}

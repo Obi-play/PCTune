@@ -33,8 +33,8 @@ public interface ITweak
 
 public static class Tweaks
 {
-    /// <param name="obsPath">Solo para ObsGpuPreference al deshacer: la ruta guardada en el registro de cambios.</param>
-    public static ITweak Create(TweakId id, string? obsPath = null) => id switch
+    /// <param name="param">Parámetro del ajuste: ruta de OBS (ObsGpuPreference) o pantalla (RefreshRate).</param>
+    public static ITweak Create(TweakId id, string? param = null) => id switch
     {
         TweakId.PowerPlan => new PowerPlanTweak(),
         TweakId.Hags => new RegistryDwordTweak(id, TweakScope.Machine, "Programación de GPU acelerada por hardware (HAGS)", Registry.LocalMachine,
@@ -45,7 +45,11 @@ public static class Tweaks
         TweakId.HibernateTimeoutAc => new PowerTimeoutTweak(id, "Hibernación con corriente", "HIBERNATEIDLE"),
         TweakId.GameMode => new RegistryDwordTweak(id, TweakScope.User, "Modo de juego", Registry.CurrentUser,
             @"Software\Microsoft\GameBar", "AutoGameModeEnabled", on: 1, off: 0, absentText: "Activado (predeterminado)", reboot: false, absentIsOn: true),
-        TweakId.ObsGpuPreference => new GpuPreferenceTweak(obsPath ?? ObsPath() ?? ""),
+        TweakId.ObsGpuPreference => new GpuPreferenceTweak(param ?? ObsPath() ?? ""),
+        TweakId.RefreshRate => new Peripherals.RefreshRateTweak(param ?? throw new ArgumentException("Falta la pantalla.")),
+        TweakId.MouseAcceleration => new Peripherals.MouseAccelerationTweak(),
+        TweakId.DefaultAudioOutput => new Peripherals.DefaultAudioTweak(),
+        TweakId.UsbSelectiveSuspend => new Peripherals.UsbSelectiveSuspendTweak(),
         _ => throw new ArgumentOutOfRangeException(nameof(id)),
     };
 

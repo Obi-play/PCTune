@@ -156,6 +156,27 @@ Deshacer: los cambios de la operación en orden inverso, con el valor anterior e
   - Sin cortes: cuando PCTune no puede leer el informe de la herramienta.
 - **Benchmark antes/después**: resultados etiquetados («antes» o «después») en `%LOCALAPPDATA%\PCTune\pruebas.json`, comparados por puntuación.
 
+## Drivers y periféricos (etapa 8)
+
+- **Actualizar**: PCTune no descarga drivers.
+  - Enlaza a la web oficial según el fabricante de la placa o el Vendor ID del dispositivo (`data/drivers.json`).
+  - Consulta Windows Update con Windows Update Agent, sin privilegios. La instalación la hace Windows desde «Actualizaciones opcionales», con drivers firmados por Microsoft.
+- **Periféricos** (ajustes reversibles de la lista cerrada):
+  - Frecuencia de cada pantalla (`ChangeDisplaySettingsEx`, mantiene la resolución).
+  - Aceleración del ratón (registro + `SPI_SETMOUSE`).
+  - Salida de audio predeterminada (`IPolicyConfig`, la interfaz del panel de Sonido).
+  - Suspensión selectiva de USB (plan de energía; la aplica el servicio).
+  - La frecuencia de muestreo es guiada: se muestra la actual y se abre el panel de Sonido.
+- **Limpieza del almacén de drivers**:
+  - Lee `C:\Windows\INF\oem*.inf`, el nombre original de `HKLM\SYSTEM\DriverDatabase` (o el catálogo del INF) y qué dispositivos, conectados o no, usa cada paquete.
+  - Propone: versiones antiguas (se conserva la más reciente), paquetes de dispositivos desconectados hace más de 180 días y paquetes sin uso solo si son de clases de periféricos.
+  - Nunca propone paquetes en uso ni clases del sistema. Los de servicios o filtros, como la red de VirtualBox, no se proponen como «sin uso».
+  - Lo ejecuta el servicio (`RemoveDriverPackage`):
+    1. Vuelve a comprobar el uso.
+    2. Exporta una copia con `pnputil /export-driver` a su carpeta protegida.
+    3. Borra el paquete sin `/force`.
+    4. Registra el cambio. Deshacer reinstala la copia, y solo desde esa carpeta.
+
 ## Datos en JSON
 
 `/data` contiene la configuración editable sin tocar el código: perfiles, ajustes por fabricante de placa y la base de datos de chipsets. Ver [data/README.md](../data/README.md).

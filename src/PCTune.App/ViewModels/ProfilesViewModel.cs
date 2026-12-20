@@ -275,6 +275,9 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
     private Task UndoLastAsync() =>
         _applier.History().FirstOrDefault(t => t.CanUndo) is { } last ? UndoAsync(last) : Task.CompletedTask;
 
+    /// <summary>Recarga el historial (p. ej. tras cambios hechos desde la pestaña de drivers y periféricos).</summary>
+    public void ReloadHistory() => RefreshHistory();
+
     private void RefreshHistory()
     {
         var history = _applier.History();
