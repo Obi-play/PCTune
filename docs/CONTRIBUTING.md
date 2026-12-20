@@ -1,0 +1,28 @@
+# Guía de contribución
+
+## Reglas que no se negocian
+
+1. Nunca escribir en la BIOS ni en firmware.
+2. Nada de overclock ni cambios de voltaje.
+3. La interfaz y el núcleo no piden privilegios. Una acción nueva que los necesite se añade a `PrivilegedAction`, con su inversa para deshacerla.
+4. Todo cambio en Windows: permiso del usuario, punto de restauración y registro para deshacerlo.
+5. Drivers solo de fuentes oficiales y con firma verificada.
+
+## Flujo
+
+- Una rama por cambio y commits pequeños con mensajes claros en español.
+- `dotnet build` sin errores y `dotnet test` en verde antes de abrir un PR.
+- La lógica que no depende del hardware (mapeos, análisis) va en funciones puras con su test.
+
+## Añadir datos sin tocar el código
+
+- **Placa nueva**: añade sus ajustes en `data/boards/<fabricante>.json`.
+- **Chipset nuevo**: añádelo a `data/chipsets.json`.
+- **Ajuste de perfil**: edita `data/profiles/<perfil>.json`.
+
+Los esquemas se documentan en [data/README.md](../data/README.md) a medida que se implementa cada etapa.
+
+## Estilo
+
+- C# con `Nullable` activado; textos de usuario en español.
+- Si un dato es una estimación, la interfaz debe decirlo (por ejemplo, "probablemente").
