@@ -31,6 +31,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ScanCommand = new RelayCommand(ScanAsync, () => !IsBusy);
         ExportCommand = new RelayCommand(ExportAsync, () => !IsBusy && _report is not null);
         Profiles = new ProfilesViewModel(() => _report);
+        Stress = new StressViewModel(Monitor);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -45,6 +46,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public HealthViewModel Health { get; } = new();
 
     public ProfilesViewModel Profiles { get; }
+
+    public StressViewModel Stress { get; }
 
     public ObservableCollection<ReportGroup> Groups { get; } = [];
     public ObservableCollection<FindingItem> Findings { get; } = [];

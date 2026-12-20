@@ -22,13 +22,13 @@ public static class BiosGuidePdf
     {
         QuestPDF.Settings.License = LicenseType.Community;
         // Fuentes de Windows (Segoe UI y Consolas): tienen todas las tildes, «→» y «✓».
-        QuestPDF.Settings.UseEnvironmentFonts = true;
+        QuestPDF.Settings.UseSystemFonts = true;
         var fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
         foreach (var file in new[] { "segoeui.ttf", "seguisb.ttf", "segoeuib.ttf", "segoeuii.ttf", "consola.ttf", "seguisym.ttf" })
         {
             var path = Path.Combine(fonts, file);
             if (File.Exists(path))
-                using (var stream = File.OpenRead(path)) QuestPDF.Drawing.FontManager.RegisterFont(stream);
+                using (var stream = File.OpenRead(path)) QuestPDF.Drawing.FontManager.RegisterFontFromStream(stream);
         }
     }
 

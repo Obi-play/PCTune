@@ -133,6 +133,29 @@ Deshacer: los cambios de la operación en orden inverso, con el valor anterior e
   - Usa las fuentes de Windows (Segoe UI).
 - La app siempre pregunta dónde guardar el PDF. El reinicio a la BIOS pide confirmación y Windows solicita permiso (UAC); no pasa por el servicio.
 
+## Pruebas de estrés (etapa 7)
+
+- **Vigilante** (`StressRunner`):
+  - Lee los sensores cada segundo y corta la prueba si se supera el límite de `data/stress-tools.json`: CPU 95 °C, GPU 90 °C, punto caliente o memoria de la GPU 105 °C, discos 75 °C.
+  - Registra las temperaturas máximas y el throttling.
+  - Al terminar, cuenta los errores WHEA ocurridos durante la prueba.
+  - Sin sensor de temperatura no deja empezar una prueba de CPU, RAM o GPU.
+- **Pruebas integradas** (sin instalar nada):
+  - Estrés de CPU: multiplicación de matrices SIMD en todos los hilos, comprobando cada resultado; un resultado distinto es un error de cálculo.
+  - Benchmark de CPU (un núcleo y multinúcleo).
+  - Benchmark de disco sin caché: secuencial y 4K aleatorio, en un archivo temporal dentro de la carpeta que elige el usuario.
+- **Herramientas externas**:
+  - Se detectan o el usuario las localiza; nunca se descargan solas: se abre la web oficial.
+  - Antes de ejecutarlas se comprueba la firma con WinVerifyTrust y, si no es válida, se pide confirmación.
+  - Se ejecutan en un Job Object para poder cortarlas con todos sus procesos.
+  - Se leen los errores de `results.txt` de Prime95 y los fps de FurMark (`--print-render-speed`).
+- **Veredictos**:
+  - Estable: sin errores de cálculo ni WHEA.
+  - Inestable: con errores de cálculo o WHEA.
+  - Cortada por temperatura.
+  - Sin cortes: cuando PCTune no puede leer el informe de la herramienta.
+- **Benchmark antes/después**: resultados etiquetados («antes» o «después») en `%LOCALAPPDATA%\PCTune\pruebas.json`, comparados por puntuación.
+
 ## Datos en JSON
 
 `/data` contiene la configuración editable sin tocar el código: perfiles, ajustes por fabricante de placa y la base de datos de chipsets. Ver [data/README.md](../data/README.md).

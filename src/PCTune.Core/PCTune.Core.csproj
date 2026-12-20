@@ -2,6 +2,11 @@
 
   <!-- Núcleo: escaneo y lógica. Se ejecuta SIN privilegios de administrador. -->
 
+  <PropertyGroup>
+    <!-- Benchmark de disco: búferes alineados para lectura/escritura sin caché -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="System.Management" Version="10.0.2" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.2" />

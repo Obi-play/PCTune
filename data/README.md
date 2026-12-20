@@ -6,6 +6,7 @@ Archivos JSON que permiten añadir placas, chipsets y ajustes sin tocar el códi
 |------|-----------|-------|
 | `alerts.json` | Umbrales de alerta de temperatura por componente y sensor | 3 ✅ |
 | `events.json` | Eventos del registro System que se resumen en la pestaña Salud (proveedor, IDs, gravedad, recomendación) | 4 ✅ |
+| `stress-tools.json` | Herramientas de estrés externas (web oficial, ejecutables, argumentos) y temperaturas de corte | 7 ✅ |
 | `chipsets.json` | Chipsets, puertos de CPU y GPUs con menos carriles, para estimar de dónde cuelga cada dispositivo | 2 ✅ |
 | `profiles.json` | Los 12 perfiles: cambios de Windows (lista cerrada), ajustes de BIOS, comprobaciones y cambios guiados | 5 ✅ |
 | `boards/*.json` | Rutas de menú de BIOS por fabricante (MSI, ASUS, Gigabyte, ASRock) y guía genérica, con variantes por plataforma y modelo | 6 ✅ |

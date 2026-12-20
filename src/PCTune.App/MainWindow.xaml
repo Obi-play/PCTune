@@ -388,6 +388,139 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- Pruebas de estrés y benchmark -->
+            <TabItem Header="Pruebas" DataContext="{Binding Stress}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,12,4,4">
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Cutoffs}" Opacity="0.7" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Cancelar prueba" Command="{Binding CancelCommand}" Padding="12,6" VerticalAlignment="Top" />
+                        </Grid>
+
+                        <!-- Benchmark antes / después -->
+                        <Border Padding="12,10" CornerRadius="6" BorderThickness="1" Margin="0,0,0,12"
+                                Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Benchmark antes y después de aplicar un perfil" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Opacity="0.75" TextWrapping="Wrap" Margin="0,2,0,8"
+                                           Text="Ejecuta uno marcado «Antes», aplica el perfil (y los cambios de BIOS) y ejecuta otro marcado «Después». Abajo verás la diferencia." />
+                                <WrapPanel>
+                                    <ComboBox ItemsSource="{Binding Labels}" SelectedItem="{Binding Label}" Width="230" Margin="0,0,12,0" />
+                                    <CheckBox Content="Incluir disco (pregunta la carpeta)" IsChecked="{Binding BenchDisk}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <CheckBox Content="Incluir GPU (FurMark, si está instalado)" IsChecked="{Binding BenchGpu}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <Button Content="Ejecutar benchmark…" Command="{Binding BenchmarkCommand}" Padding="12,6" />
+                                </WrapPanel>
+                                <DataGrid ItemsSource="{Binding Comparison}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,10,0,0"
+                                          HeadersVisibility="Column" GridLinesVisibility="None">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Puntuación" Binding="{Binding Score}" Width="2*" />
+                                        <DataGridTextColumn Header="Antes" Binding="{Binding Before}" Width="*" />
+                                        <DataGridTextColumn Header="Después" Binding="{Binding After}" Width="*" />
+                                        <DataGridTextColumn Header="Diferencia" Binding="{Binding Delta}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Pruebas -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Pruebas de estrés" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <TextBlock Text="Duración:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ComboBox ItemsSource="{Binding Durations}" SelectedItem="{Binding Duration}" Width="140" />
+                            </StackPanel>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Tests}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:StressTestRow}">
+                                    <Border Margin="0,0,0,6" Padding="10,8" CornerRadius="6" BorderThickness="1"
+                                            Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock>
+                                                    <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding Kind, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Status}" Opacity="0.8" TextWrapping="Wrap" />
+                                                <TextBlock Opacity="0.8" TextWrapping="Wrap"><Run Text="Firma: " /><Run Text="{Binding Signature, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock Text="{Binding Notes}" Opacity="0.65" TextWrapping="Wrap" FontSize="12" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                                <Button Content="Web oficial" Command="{Binding HomepageCommand}" Padding="10,4" Margin="8,0,0,0">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HomepageCommand}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="Localizar…" Command="{Binding LocateCommand}" Padding="10,4" Margin="8,0,0,0">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding LocateCommand}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="Ejecutar…" Command="{Binding RunCommand}" Padding="10,4" Margin="8,0,0,0">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding RunCommand}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Resultados -->
+                        <TextBlock Text="Resultados guardados" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,6" />
+                        <ItemsControl ItemsSource="{Binding Results}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:StressResultRow}">
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="0,3,10,0" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock TextWrapping="Wrap">
+                                                <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding When, Mode=OneWay}" />
+                                                <Run Text=" · " /><Run Text="{Binding Outcome, Mode=OneWay}" FontWeight="SemiBold" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Opacity="0.85" />
+                                            <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Opacity="0.65" FontSize="12" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- Salud: discos, batería y visor de eventos -->
             <TabItem Header="Salud" DataContext="{Binding Health}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

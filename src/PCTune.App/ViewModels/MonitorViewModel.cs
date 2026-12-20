@@ -80,6 +80,9 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IDisposable
     public ObservableCollection<string> AlertLog { get; } = [];
 
     public string Source { get => _source; private set => Set(ref _source, value); }
+
+    /// <summary>Última lectura (la usan las pruebas de estrés para vigilar temperaturas).</summary>
+    public MonitorFrame? Latest { get; private set; }
     public bool Limited { get => _limited; private set => Set(ref _limited, value); }
     public string Hint { get => _hint; private set => Set(ref _hint, value); }
 
@@ -111,6 +114,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IDisposable
         try
         {
             var frame = await Task.Run(_monitor.Tick);
+            Latest = frame;
             Limited = !frame.Reading.FullAccess;
             Hint = frame.Reading.Hint ?? "";
             Source = frame.Reading.Source;

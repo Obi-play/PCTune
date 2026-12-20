@@ -2,7 +2,7 @@
 
 Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drivers, aplica perfiles de rendimiento reversibles según el uso y guía paso a paso en los ajustes de BIOS que no se pueden cambiar desde Windows.
 
-> **Estado:** en desarrollo, etapa 6 de 8 (guía de BIOS en PDF). Versión 0.6.0.
+> **Estado:** en desarrollo, etapa 7 de 8 (pruebas de estrés). Versión 0.7.0.
 
 ## Principios de seguridad
 
@@ -22,7 +22,7 @@ Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drive
 | 4 | Salud: SMART, desgaste de SSD, batería, errores WHEA y del visor de eventos | ✅ Hecho |
 | 5 | 12 perfiles de uso: cambios de Windows reversibles con un clic, ajustes de BIOS recomendados, comprobaciones y cambios guiados | ✅ Hecho |
 | 6 | Guía de BIOS en PDF: solo los ajustes que faltan según el perfil y la placa (MSI, ASUS, Gigabyte, ASRock o genérica), con casillas, reinicio directo a la BIOS y advertencias | ✅ Hecho |
-| 7 | Pruebas de estrés con corte por temperatura y benchmark antes/después | Pendiente |
+| 7 | Pruebas de estrés (integrada de CPU, Prime95, y-cruncher, FurMark, TestMem5, MemTest86, CrystalDiskMark, fio) con corte por temperatura, detección de throttling y errores WHEA, resultados guardados y benchmark antes/después | ✅ Hecho |
 | 8 | Drivers y periféricos, incluida la revisión de todos los paquetes de drivers y la desinstalación (con confirmación, punto de restauración y registro) de los antiguos o de dispositivos que llevan tiempo sin conectarse | Pendiente |
 
 Perfiles previstos: Gaming competitivo, Gaming AAA, Streaming, Edición de vídeo/foto, Render 3D, Programación, Oficina, Portátil con batería, Silencioso, Servidor/homelab, IA/ML y Equipo antiguo.
@@ -58,6 +58,8 @@ dotnet run --project src/PCTune.Cli -- sensores --segundos 5  # sensores, thrott
 dotnet run --project src/PCTune.Cli -- salud  # discos (SMART con el servicio), batería y visor de eventos
 dotnet run --project src/PCTune.Cli -- perfil gaming-competitivo  # vista previa de un perfil (no cambia nada)
 dotnet run --project src/PCTune.Cli -- bios-pdf gaming-competitivo --salida guia.pdf  # guía de BIOS en PDF
+dotnet run --project src/PCTune.Cli -- estres --segundos 300  # estrés de CPU integrado con corte por temperatura
+dotnet run --project src/PCTune.Cli -- benchmark [--gpu] --etiqueta antes  # benchmark para comparar antes/después
 dotnet test
 ```
 

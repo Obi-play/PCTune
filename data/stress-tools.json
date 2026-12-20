@@ -1,0 +1,85 @@
+{
+  // Herramientas de estrés externas. PCTune NO las descarga por su cuenta: abre la página oficial y el usuario
+  // guarda el archivo donde quiera. Antes de ejecutar, PCTune comprueba la firma digital y avisa si no la tiene.
+  // "args": argumentos para lanzar la prueba ({seconds} = duración elegida). Vacío = se lanza y el usuario inicia la prueba.
+  // "bootable": true = no se ejecuta desde Windows (se arranca desde un USB): solo guía.
+  "schema": 1,
+
+  // Cortes automáticos por temperatura (°C) durante cualquier prueba.
+  "cutoffs": { "cpu": 95, "gpu": 90, "gpuHotspot": 105, "storage": 75 },
+
+  "tools": [
+    {
+      "id": "prime95",
+      "name": "Prime95",
+      "kind": "Cpu",
+      "homepage": "https://www.mersenne.org/download/",
+      "exeNames": [ "prime95.exe" ],
+      "commonPaths": [ "%ProgramFiles%\\Prime95", "%USERPROFILE%\\Downloads\\p95v*" ],
+      "args": "-t",
+      "results": "prime95",
+      "notes": "Prueba de torturas: errores de cálculo = sistema inestable. Para CPU usa «Small FFTs»; para CPU + RAM, «Blend»."
+    },
+    {
+      "id": "ycruncher",
+      "name": "y-cruncher",
+      "kind": "Cpu",
+      "homepage": "http://www.numberworld.org/y-cruncher/",
+      "exeNames": [ "y-cruncher.exe" ],
+      "commonPaths": [ "%USERPROFILE%\\Downloads\\y-cruncher*" ],
+      "args": "",
+      "notes": "En el menú elige «Stress Testing» y pulsa 0 para empezar. Detecta errores de cálculo en CPU y RAM."
+    },
+    {
+      "id": "furmark",
+      "name": "FurMark 2",
+      "kind": "Gpu",
+      "homepage": "https://www.geeks3d.com/furmark/",
+      "exeNames": [ "furmark.exe" ],
+      "commonPaths": [ "%ProgramFiles%\\Geeks3D\\FurMark2_x64", "%ProgramFiles%\\Geeks3D\\FurMark2" ],
+      "args": "--demo furmark-vk --width 1280 --height 720 --max-time {seconds} --print-render-speed",
+      "results": "furmark",
+      "notes": "Carga extrema de GPU: vigila la temperatura del punto caliente y de la memoria."
+    },
+    {
+      "id": "testmem5",
+      "name": "TestMem5",
+      "kind": "Ram",
+      "homepage": "https://testmem.tz.ru/",
+      "exeNames": [ "TM5.exe" ],
+      "commonPaths": [ "%USERPROFILE%\\Downloads\\TM5*" ],
+      "args": "",
+      "notes": "Ejecútalo y usa una configuración reconocida (p. ej. «anta777 extreme»). Cualquier error = RAM inestable (XMP/EXPO o módulos)."
+    },
+    {
+      "id": "memtest86",
+      "name": "MemTest86",
+      "kind": "Ram",
+      "homepage": "https://www.memtest86.com/download.htm",
+      "exeNames": [],
+      "commonPaths": [],
+      "bootable": true,
+      "notes": "Se arranca desde un USB, fuera de Windows: crea el USB con su herramienta, reinicia y elige el USB en el menú de arranque. Deja al menos 4 pasadas."
+    },
+    {
+      "id": "crystaldiskmark",
+      "name": "CrystalDiskMark",
+      "kind": "Disk",
+      "homepage": "https://crystalmark.info/en/software/crystaldiskmark/",
+      "exeNames": [ "DiskMark64.exe" ],
+      "commonPaths": [ "%ProgramFiles%\\CrystalDiskMark8", "%ProgramFiles%\\CrystalDiskMark9" ],
+      "args": "",
+      "notes": "Elige la unidad y pulsa «All». Compara con las cifras del fabricante (en NVMe, la secuencial SEQ1M Q8T1)."
+    },
+    {
+      "id": "fio",
+      "name": "fio",
+      "kind": "Disk",
+      "homepage": "https://github.com/axboe/fio/releases",
+      "exeNames": [ "fio.exe" ],
+      "commonPaths": [ "%ProgramFiles%\\fio" ],
+      "args": "",
+      "notes": "Herramienta de línea de comandos para pruebas de disco avanzadas. El benchmark de disco integrado de PCTune cubre lo básico."
+    }
+  ]
+}

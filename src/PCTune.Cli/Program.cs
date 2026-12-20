@@ -19,6 +19,55 @@ if (Has("pci-raw"))
     return;
 }
 
+// Prueba de estrés o benchmark de CPU integrados, con el mismo vigilante de temperatura que la app.
+//   pctune-cli estres --segundos 60      pctune-cli benchmark [--etiqueta antes|después]
+if (Has("estres") || Has("benchmark"))
+{
+    var bench = Has("benchmark");
+    var seconds = int.TryParse(Option("--segundos"), out var s2) && s2 > 0 ? s2 : bench ? 30 : 60;
+    using var monitor = new PCTune.Core.Monitoring.TemperatureMonitor(PCTune.Sensors.SensorSources.Connect());
+    var catalog = PCTune.Core.Stress.StressCatalog.LoadDefault();
+    var first = monitor.Tick();
+    if (PCTune.Core.Stress.StressRunner.MissingSensor(PCTune.Core.Stress.StressKind.Cpu, first) is { } missing)
+    {
+        Console.WriteLine(missing);
+        return;
+    }
+    Console.WriteLine($"{(bench ? "Benchmark" : "Prueba de estrés")} de CPU durante {seconds} s. Corte a {catalog.Cutoffs.Cpu:0} °C. Ctrl+C para cancelar.");
+    using var cts = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+    var runner = new PCTune.Core.Stress.StressRunner(monitor.Tick, catalog.Cutoffs);
+    var workload = new PCTune.Core.Stress.CpuStressWorkload(benchmark: bench, singleThreadPart: bench ? TimeSpan.FromSeconds(10) : null);
+    var prog = new SyncProgress2(p => Console.Error.Write($"\r  {p.Elapsed:mm\\:ss} / {p.Planned:mm\\:ss}  CPU {p.CpuTemp:0} °C   "));
+    var label = Option("--etiqueta") ?? "";
+    if (Has("--gpu"))
+    {
+        var furmark = catalog.Tools.First(t => t.Id == "furmark");
+        if (new PCTune.Core.Stress.ToolLocator().Find(furmark) is not { } furmarkExe) { Console.WriteLine("FurMark no está instalado."); return; }
+        Console.WriteLine($"GPU con FurMark durante {seconds} s ({PCTune.Core.Stress.SignatureVerifier.Check(furmarkExe).Text}). Corte a {catalog.Cutoffs.Gpu:0} °C.");
+        var gpuProg = new SyncProgress2(p => Console.Error.Write($"\r  {p.Elapsed:mm\\:ss} / {p.Planned:mm\\:ss}  GPU {p.GpuTemp:0} °C   "));
+        var gpu = await runner.RunAsync(new PCTune.Core.Stress.ExternalToolWorkload(furmark, furmarkExe, TimeSpan.FromSeconds(seconds)),
+            TimeSpan.FromSeconds(seconds), gpuProg, cts.Token, bench, label);
+        new PCTune.Core.Stress.StressResultStore().Add(gpu);
+        Console.Error.WriteLine();
+        Console.WriteLine($"Resultado: {gpu.Outcome} — {gpu.Summary}");
+        foreach (var p in gpu.Peaks.Where(p => p.Component.Contains("NVIDIA") || p.Component.Contains("Radeon") || p.Component.Contains("Arc")).Take(3))
+            Console.WriteLine($"  Máx. {p.Component} · {p.Sensor}: {p.Celsius:0.0} °C");
+        foreach (var t in gpu.ThrottleDetails) Console.WriteLine($"  Throttling: {t}");
+        foreach (var (k, v) in gpu.Scores) Console.WriteLine($"  {k}: {v:N1} {gpu.ScoreUnits[k]}");
+        return;
+    }
+    var result = await runner.RunAsync(workload, TimeSpan.FromSeconds(seconds), prog, cts.Token, bench, label);
+    new PCTune.Core.Stress.StressResultStore().Add(result);
+    Console.Error.WriteLine();
+    if (json) { Console.WriteLine(ReportSerializer.ToJson(result)); return; }
+    Console.WriteLine($"Resultado: {result.Outcome} — {result.Summary}");
+    Console.WriteLine($"Iteraciones verificadas: {workload.Iterations:N0} · errores de cálculo: {result.Errors} · WHEA: {result.WheaEvents} · throttling térmico: {(result.Throttled ? "sí" : "no")}");
+    foreach (var p in result.Peaks.Take(5)) Console.WriteLine($"  Máx. {p.Component} · {p.Sensor}: {p.Celsius:0.0} °C");
+    foreach (var (k, v) in result.Scores) Console.WriteLine($"  {k}: {v:N1} {result.ScoreUnits[k]}");
+    return;
+}
+
 // Guía de BIOS en PDF. La ruta de salida es obligatoria: PCTune nunca guarda archivos sin que el usuario elija dónde.
 if (Has("bios-pdf"))
 {
@@ -264,4 +313,9 @@ static void PrintIssues(List<ScanIssue> issues)
 file sealed class SyncProgress(Action<string> action) : IProgress<string>
 {
     public void Report(string value) => action(value);
+}
+
+file sealed class SyncProgress2(Action<PCTune.Core.Stress.StressProgress> action) : IProgress<PCTune.Core.Stress.StressProgress>
+{
+    public void Report(PCTune.Core.Stress.StressProgress value) => action(value);
 }
