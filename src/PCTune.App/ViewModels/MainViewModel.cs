@@ -37,6 +37,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand ScanCommand { get; }
     public ICommand ExportCommand { get; }
 
+    public TopologyViewModel Topology { get; } = new();
+
     public ObservableCollection<ReportGroup> Groups { get; } = [];
     public ObservableCollection<FindingItem> Findings { get; } = [];
     public ObservableCollection<ScanIssue> Issues { get; } = [];

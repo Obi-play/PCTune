@@ -8,6 +8,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Loaded += (_, _) => ((MainViewModel)DataContext).ScanCommand.Execute(null);
+        Loaded += (_, _) =>
+        {
+            var vm = (MainViewModel)DataContext;
+            vm.ScanCommand.Execute(null);
+            vm.Topology.ScanCommand.Execute(null);
+        };
     }
 }

@@ -44,6 +44,26 @@ WPF funciona igual en Windows 10 y 11 sin depender del runtime de Windows App SD
 
 Nota: con un hipervisor activo (Hyper-V, VBS o WSL2), Windows informa `VirtualizationFirmwareEnabled = false` aunque la virtualización esté activada. PCTune lo interpreta como "Activada (hipervisor en ejecución)".
 
+## Topología PCIe/USB (etapa 2, sin privilegios salvo SMART)
+
+Flujo: **leer → comparar → medir bajo carga → causa probable → recomendación** (`TopologyScanner` + `TopologyAnalyzer`).
+
+| Dato | Fuente |
+|------|--------|
+| Enlace actual y máximo del dispositivo | `DEVPKEY_PciDevice_CurrentLinkSpeed/Width` y `MaxLinkSpeed/Width` (SetupAPI) |
+| Árbol de dispositivos | `DEVPKEY_Device_Parent` |
+| Máximo del slot | nvidia-smi (`pcie.link.gen.hostmax`) en NVIDIA; si no, `data/chipsets.json` |
+| CPU o chipset | Reglas por plataforma + `data/chipsets.json` ("probablemente" si no hay datos) |
+| USB | IOCTLs de concentrador (`IOCTL_USB_GET_NODE_CONNECTION_INFORMATION_EX(_V2)`, `..._PORT_CONNECTOR_PROPERTIES`) |
+| CRC SATA | SMART 199 vía `MSStorageDriver_ATAPISmartData` (requiere administrador; pasará al servicio en la etapa 4) |
+
+Limitaciones conocidas:
+
+- Windows no expone las propiedades de enlace en los puentes (puertos raíz), así que el máximo del slot no se puede leer directamente sin privilegios.
+- Algunas GPU anuncian x16 aunque solo tienen 8 carriles cableados (RTX 4060/5060…). `narrowGpus` en `chipsets.json` lo corrige.
+- En reposo, las GPU bajan la generación del enlace. La medición bajo carga lee los enlaces cada segundo durante 30 s y se queda con el máximo.
+- Un conector USB 3 tiene dos puertos lógicos (USB 2 y SuperSpeed). Para saber si el conector admite USB 3 se usan los puertos "compañeros".
+
 ## Datos en JSON
 
 `/data` contiene la configuración editable sin tocar el código: perfiles, ajustes por fabricante de placa y la base de datos de chipsets. Ver [data/README.md](../data/README.md).

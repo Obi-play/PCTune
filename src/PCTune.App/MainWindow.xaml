@@ -113,6 +113,122 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- Topología PCIe / USB -->
+            <TabItem Header="PCIe / USB" DataContext="{Binding Topology}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,12,4,4">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Platform}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Status}" Opacity="0.7" TextWrapping="Wrap" />
+                                <TextBlock Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,0"
+                                           Text="Para medir bajo carga: abre un juego o benchmark (o copia archivos grandes a un SSD) y pulsa «Medir bajo carga». PCTune leerá los enlaces durante 30 s y se quedará con el máximo." />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                                <Button Content="Medir bajo carga (30 s)" Command="{Binding MeasureCommand}" Margin="0,0,8,0" Padding="12,6" />
+                                <Button Content="Cancelar" Command="{Binding CancelCommand}" Margin="0,0,8,0" Padding="12,6" />
+                                <Button Content="Escanear" Command="{Binding ScanCommand}" Padding="12,6" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Enlaces PCIe" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,6" />
+                        <DataGrid ItemsSource="{Binding Pcie}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="None" MaxHeight="320">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Dispositivo" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding Kind}" Width="Auto" />
+                                <DataGridTemplateColumn Header="Conectado a" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Attachment}" ToolTip="{Binding AttachmentReason}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Actual" Binding="{Binding Current}" Width="Auto" />
+                                <DataGridTextColumn Header="Bajo carga" Binding="{Binding UnderLoad}" Width="Auto" />
+                                <DataGridTextColumn Header="Máx. dispositivo" Binding="{Binding DeviceMax}" Width="Auto" />
+                                <DataGridTemplateColumn Header="Máx. slot" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding SlotMax}" ToolTip="{Binding SlotSource}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Estado" Binding="{Binding Status}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Hallazgos y recomendaciones" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,6" />
+                        <ItemsControl ItemsSource="{Binding Findings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:TopologyFindingItem}">
+                                    <Border Margin="0,0,0,8" Padding="12,10" CornerRadius="6" BorderThickness="1"
+                                            Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Icon}" FontSize="16" Margin="0,2,12,0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap">
+                                                    <Run Text="{Binding Device, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding Title, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock TextWrapping="Wrap" Opacity="0.8" Margin="0,2,0,0">
+                                                    <Run Text="Causa probable: " FontWeight="SemiBold" /><Run Text="{Binding Cause, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock TextWrapping="Wrap" Opacity="0.8" Margin="0,2,0,0">
+                                                    <Run Text="Recomendación: " FontWeight="SemiBold" /><Run Text="{Binding Recommendation, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Dispositivos USB" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,6" />
+                        <DataGrid ItemsSource="{Binding Usb}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="None" MaxHeight="280">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Dispositivo" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="Velocidad actual" Binding="{Binding Speed}" Width="Auto" />
+                                <DataGridTextColumn Header="Admite" Binding="{Binding Capability}" Width="Auto" />
+                                <DataGridTextColumn Header="Puerto" Binding="{Binding Connector}" Width="Auto" />
+                                <DataGridTextColumn Header="Controlador" Binding="{Binding Controller}" Width="2*" />
+                                <DataGridTextColumn Header="Conectado a" Binding="{Binding Attachment}" Width="Auto" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Errores CRC SATA (SMART 199)" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,6" />
+                        <ItemsControl ItemsSource="{Binding Sata}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Margin="0,2">
+                                        <Run Text="{Binding Disk, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding CrcErrors, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <ItemsControl ItemsSource="{Binding Issues}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,2">
+                                        <Run Text="No se pudo leer" /> <Run Text="{Binding Section, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=":" />
+                                        <Run Text="{Binding Message, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- Drivers -->
             <TabItem Header="Drivers">
                 <DockPanel Margin="4,12,4,4">

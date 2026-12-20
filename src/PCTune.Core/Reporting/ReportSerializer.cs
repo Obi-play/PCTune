@@ -17,5 +17,7 @@ public static class ReportSerializer
 
     public static string ToJson(HardwareReport report) => JsonSerializer.Serialize(report, Options);
 
+    public static string ToJson<T>(T report) => JsonSerializer.Serialize(report, Options);
+
     public static HardwareReport? FromJson(string json) => JsonSerializer.Deserialize<HardwareReport>(json, Options);
 }

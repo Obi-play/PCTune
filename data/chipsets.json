@@ -1,0 +1,66 @@
+{
+  // Base de datos de chipsets de PCTune. Se puede ampliar sin tocar el código.
+  // Para obtener los IDs de tu equipo: pctune-cli pci-raw
+  // "verified": true solo si se ha comprobado en un equipo real; si es false, PCTune dirá "probablemente".
+  "schema": 1,
+
+  "amd": {
+    // En AM4/AM5 todos los puertos raíz están en la CPU; el chipset (Promontory) aparece como
+    // un conmutador PCIe de AMD colgado de uno de ellos.
+    "chipsetSwitchVendors": [ "1022" ],
+    "chipsets": [
+      {
+        "name": "AMD serie 400 (B450 / X470)",
+        "upstreamDeviceIds": [ "43C6" ],
+        "downstreamMaxGen": 2,
+        "cpuSlotsMaxGen": 3,
+        "verified": true,
+        "notes": "Puertos del chipset a PCIe 2.0. Los slots de la CPU funcionan a PCIe 3.0 aunque la CPU admita 4.0."
+      },
+      {
+        "name": "AMD X570",
+        "upstreamDeviceIds": [ "57AD" ],
+        "downstreamMaxGen": 4,
+        "cpuSlotsMaxGen": 4,
+        "verified": false,
+        "notes": "PCIe 4.0 en los slots de la CPU con Ryzen 3000 o posterior (no APU)."
+      },
+      {
+        "name": "AMD serie 600/800 (Promontory 21)",
+        "upstreamDeviceIds": [ "43F4" ],
+        "downstreamMaxGen": 4,
+        "verified": false,
+        "notes": "X670/X870 encadenan dos chips Promontory 21."
+      }
+    ]
+  },
+
+  "intel": {
+    // Puertos raíz que están en la CPU. Cualquier otro puerto raíz de Intel se considera
+    // "probablemente del chipset (PCH)".
+    "cpuRootPorts": [
+      { "deviceId": "1901", "name": "PEG x16 de la CPU (6.ª a 10.ª gen)", "maxGen": 3, "verified": false },
+      { "deviceId": "1905", "name": "PEG x8 de la CPU (6.ª a 10.ª gen)", "maxGen": 3, "verified": false },
+      { "deviceId": "1909", "name": "PEG x4 de la CPU (6.ª a 10.ª gen)", "maxGen": 3, "verified": false },
+      { "deviceId": "460D", "name": "PEG x16 de la CPU (12.ª gen)", "maxGen": 5, "verified": false },
+      { "deviceId": "464D", "name": "M.2 x4 de la CPU (12.ª gen)", "maxGen": 4, "verified": false },
+      { "deviceId": "A70D", "name": "PEG x16 de la CPU (13.ª/14.ª gen)", "maxGen": 5, "verified": false },
+      { "deviceId": "A74D", "name": "M.2 x4 de la CPU (13.ª/14.ª gen)", "maxGen": 4, "verified": false }
+    ]
+  },
+
+  // GPUs con conector x16 pero solo 8 (o 4) carriles cableados. Sin esta lista, PCTune
+  // avisaría por error de que funcionan a x8 "en lugar de x16". El patrón es una expresión regular.
+  "narrowGpus": [
+    { "pattern": "RTX 50[56]0( Ti)?\\b", "lanes": 8 },
+    { "pattern": "RTX 5050\\b", "lanes": 8 },
+    { "pattern": "RTX 4060( Ti)?\\b", "lanes": 8 },
+    { "pattern": "RTX 3050\\b", "lanes": 8 },
+    { "pattern": "RX 66[05]0( XT)?\\b", "lanes": 8 },
+    { "pattern": "RX 7600( XT)?\\b", "lanes": 8 },
+    { "pattern": "RX 5500( XT)?\\b", "lanes": 8 },
+    { "pattern": "RX 6500( XT)?\\b|RX 6400\\b", "lanes": 4 },
+    { "pattern": "Arc\\(TM\\) A380|Arc A380", "lanes": 8 },
+    { "pattern": "Arc\\(TM\\) B5[78]0|Arc B5[78]0", "lanes": 8 }
+  ]
+}

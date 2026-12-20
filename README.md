@@ -2,7 +2,7 @@
 
 Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drivers, aplica perfiles de rendimiento reversibles según el uso y guía paso a paso en los ajustes de BIOS que no se pueden cambiar desde Windows.
 
-> **Estado:** en desarrollo, etapa 1 de 8 (escáner de hardware). Versión 0.1.0.
+> **Estado:** en desarrollo, etapa 2 de 8 (topología PCIe/USB). Versión 0.2.0.
 
 ## Principios de seguridad
 
@@ -17,7 +17,7 @@ Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drive
 | # | Función | Estado |
 |---|---------|--------|
 | 1 | Escáner de hardware: CPU, GPU, placa y BIOS, RAM, discos, UEFI/Legacy, Secure Boot, TPM, virtualización y drivers | ✅ Hecho |
-| 2 | Topología PCIe/USB: enlace actual frente a máximo, CPU o chipset, USB lentos, errores CRC SATA | Pendiente |
+| 2 | Topología PCIe/USB: enlace actual frente a máximo (también bajo carga), CPU o chipset, USB lentos, errores CRC SATA | ✅ Hecho |
 | 3 | Monitor de temperaturas con gráficas, histórico, alertas y detección de throttling | Pendiente |
 | 4 | Salud: SMART, desgaste de SSD, batería, errores WHEA y del visor de eventos | Pendiente |
 | 5 | Perfiles de uso con deshacer | Pendiente |
@@ -39,6 +39,8 @@ dotnet build PCTune.sln
 dotnet run --project src/PCTune.App          # interfaz gráfica
 dotnet run --project src/PCTune.Cli          # informe en consola
 dotnet run --project src/PCTune.Cli -- --json  # informe en JSON
+dotnet run --project src/PCTune.Cli -- topologia --carga 30  # enlaces PCIe/USB, midiendo 30 s bajo carga
+dotnet run --project src/PCTune.Cli -- pci-raw  # árbol PCI en bruto (para ampliar data/chipsets.json)
 dotnet test
 ```
 

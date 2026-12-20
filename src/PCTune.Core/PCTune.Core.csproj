@@ -10,4 +10,9 @@
     <InternalsVisibleTo Include="PCTune.Core.Tests" />
   </ItemGroup>
 
+  <!-- Datos editables (/data) copiados junto al ejecutable de cada proyecto que use el núcleo -->
+  <ItemGroup>
+    <None Include="..\..\data\**\*.json" Link="data\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -2,47 +2,130 @@ using System.Text;
 using PCTune.Core.Models;
 using PCTune.Core.Reporting;
 using PCTune.Core.Scanning;
+using PCTune.Core.Topology;
 
+// Uso:
+//   pctune-cli                         informe de hardware
+//   pctune-cli topologia [--carga 30]  enlaces PCIe/USB y errores CRC SATA (opcional: medir bajo carga N s)
+//   pctune-cli pci-raw                 árbol PCI en bruto (para ampliar data/chipsets.json)
+//   --json                             salida en JSON
 Console.OutputEncoding = Encoding.UTF8;
-bool json = args.Contains("--json", StringComparer.OrdinalIgnoreCase);
+bool json = Has("--json");
+var progress = json ? null : new SyncProgress(m => Console.Error.WriteLine(m));
 
-var report = new HardwareScanner().Scan(json ? null : new SyncProgress(m => Console.Error.WriteLine(m)));
+if (Has("pci-raw"))
+{
+    Console.WriteLine(RawDump.Pci());
+    return;
+}
 
+if (Has("topologia") || Has("topology"))
+{
+    var scanner = new TopologyScanner();
+    var topo = scanner.Scan(progress);
+    if (Option("--carga") is { } secs && int.TryParse(secs, out var s) && s > 0)
+    {
+        Console.Error.WriteLine($"Abre un juego o benchmark ahora: se medirán los enlaces durante {s} s.");
+        await scanner.MeasureUnderLoadAsync(topo, TimeSpan.FromSeconds(s), progress);
+    }
+    if (json) Console.WriteLine(ReportSerializer.ToJson(topo));
+    else PrintTopology(topo);
+    return;
+}
+
+var report = new HardwareScanner().Scan(progress);
 if (json)
 {
     Console.WriteLine(ReportSerializer.ToJson(report));
     return;
 }
+PrintHardware(report);
 
-Console.WriteLine();
-foreach (var group in new[] { ReportSections.Summary(report) }.Concat(ReportSections.Details(report)))
+bool Has(string arg) => args.Contains(arg, StringComparer.OrdinalIgnoreCase);
+
+string? Option(string name)
 {
-    Console.WriteLine($"== {group.Title} ==");
-    var width = group.Rows.Count == 0 ? 0 : group.Rows.Max(r => r.Label.Length);
-    foreach (var row in group.Rows)
-        Console.WriteLine($"  {row.Label.PadRight(width)}  {row.Value}");
+    var i = Array.FindIndex(args, a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
+    return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+}
+
+static void PrintHardware(HardwareReport report)
+{
     Console.WriteLine();
+    foreach (var group in new[] { ReportSections.Summary(report) }.Concat(ReportSections.Details(report)))
+    {
+        Console.WriteLine($"== {group.Title} ==");
+        var width = group.Rows.Count == 0 ? 0 : group.Rows.Max(r => r.Label.Length);
+        foreach (var row in group.Rows)
+            Console.WriteLine($"  {row.Label.PadRight(width)}  {row.Value}");
+        Console.WriteLine();
+    }
+
+    Console.WriteLine($"== Drivers: {report.Drivers.Count} ({report.Drivers.Count(d => !d.IsSigned && d.InfName is not null)} sin firma) ==");
+    Console.WriteLine($"== Dispositivos con problemas: {report.ProblemDevices.Count} ==");
+    foreach (var p in report.ProblemDevices)
+        Console.WriteLine($"  {p.Name}: {p.Description}");
+    Console.WriteLine();
+
+    Console.WriteLine("== Hallazgos ==");
+    foreach (var f in report.Findings)
+    {
+        Console.WriteLine($"  {Tag(f.Severity)} {f.Title}");
+        Console.WriteLine($"            {f.Detail}");
+    }
+    PrintIssues(report.Issues);
 }
 
-Console.WriteLine($"== Drivers: {report.Drivers.Count} ({report.Drivers.Count(d => !d.IsSigned && d.InfName is not null)} sin firma) ==");
-Console.WriteLine($"== Dispositivos con problemas: {report.ProblemDevices.Count} ==");
-foreach (var p in report.ProblemDevices)
-    Console.WriteLine($"  {p.Name}: {p.Description}");
-Console.WriteLine();
-
-Console.WriteLine("== Hallazgos ==");
-foreach (var f in report.Findings)
+static void PrintTopology(TopologyReport t)
 {
-    var tag = f.Severity switch { FindingSeverity.Critical => "[CRÍTICO]", FindingSeverity.Warning => "[AVISO]  ", _ => "[INFO]   " };
-    Console.WriteLine($"  {tag} {f.Title}");
-    Console.WriteLine($"            {f.Detail}");
+    Console.WriteLine();
+    Console.WriteLine($"== PCIe ==  chipset: {t.Chipset ?? "no detectado"}" +
+        (t.Uplink is null ? "" : $" · enlace CPU ↔ chipset: {t.Uplink.Link}") +
+        (t.MeasuredUnderLoad ? " · medido bajo carga" : ""));
+    foreach (var d in t.Pcie.Where(d => !d.IsInternal))
+    {
+        Console.WriteLine($"  {d.Name}  [{TopologyText.Kind(d.Kind)}]");
+        Console.WriteLine($"      conectado a: {TopologyText.Attachment(d.Attachment, d.AttachmentCertainty)} — {d.AttachmentReason}");
+        Console.WriteLine($"      actual: {d.Current}" + (d.UnderLoad is null ? "" : $" · bajo carga: {d.UnderLoad}") +
+                          $" · máx. dispositivo: {d.DeviceMax} · máx. slot: {TopologyText.SlotMax(d)} · estado: {TopologyText.Status(d.Status)}");
+    }
+    var internalCount = t.Pcie.Count(d => d.IsInternal);
+    if (internalCount > 0) Console.WriteLine($"  (+{internalCount} funciones integradas en CPU/chipset)");
+    Console.WriteLine();
+
+    Console.WriteLine("== USB ==");
+    foreach (var u in t.Usb.Where(u => !u.IsHub))
+        Console.WriteLine($"  {u.Name}: {TopologyText.Speed(u.Speed)} · admite {TopologyText.Capability(u)} · puerto {TopologyText.Connector(u.ConnectorSupportsUsb3)} · {u.Controller} ({TopologyText.Attachment(u.ControllerAttachment, u.ControllerCertainty)})");
+    Console.WriteLine();
+
+    Console.WriteLine("== Errores CRC SATA (SMART 199) ==");
+    foreach (var s in t.Sata)
+        Console.WriteLine($"  {s.Disk}: {TopologyText.Sata(s)}");
+    Console.WriteLine();
+
+    Console.WriteLine("== Hallazgos ==");
+    foreach (var f in t.Findings)
+    {
+        Console.WriteLine($"  {Tag(f.Severity)} {f.Device}: {f.Title}");
+        Console.WriteLine($"            Causa probable: {f.Cause}");
+        Console.WriteLine($"            Recomendación: {f.Recommendation}");
+    }
+    PrintIssues(t.Issues);
 }
 
-if (report.Issues.Count > 0)
+static string Tag(FindingSeverity s) => s switch
 {
+    FindingSeverity.Critical => "[CRÍTICO]",
+    FindingSeverity.Warning => "[AVISO]  ",
+    _ => "[INFO]   ",
+};
+
+static void PrintIssues(List<ScanIssue> issues)
+{
+    if (issues.Count == 0) return;
     Console.WriteLine();
     Console.WriteLine("== Secciones con errores ==");
-    foreach (var i in report.Issues)
+    foreach (var i in issues)
         Console.WriteLine($"  {i.Section}: {i.Message}");
 }
 
