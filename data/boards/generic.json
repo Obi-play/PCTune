@@ -1,0 +1,38 @@
+{
+  // Guía genérica para placas que no están en la base de datos. Los nombres pueden variar mucho.
+  "schema": 1,
+  "vendor": "Genérica",
+  "match": "",
+  "biosKey": "Supr (Del), F2, F10 o Esc al encender (mira el mensaje de la pantalla de arranque o el manual)",
+  "bootMenuKey": "F8, F11 o F12 según el fabricante",
+  "advancedMode": "Busca un botón o tecla «Advanced Mode» (suele ser F7, F2 o F6)",
+  "saveKey": "F10 (guardar y reiniciar) en casi todas las placas",
+  "settings": {
+    "xmp": { "steps": [ { "path": [ "Overclocking / Tweaker / Memory" ], "option": "XMP, EXPO, DOCP o A-XMP", "value": "Profile 1" } ] },
+    "above4g": { "steps": [ { "path": [ "Advanced", "PCI / PCIe / Chipset Configuration" ], "option": "Above 4G Decoding", "value": "Enabled" } ] },
+    "rebar": { "steps": [ { "path": [ "Advanced", "PCI / PCIe / Chipset Configuration" ], "option": "Re-Size BAR Support / Resizable BAR / Smart Access Memory", "value": "Enabled o Auto" } ] },
+    "csm-off": { "steps": [ { "path": [ "Boot" ], "option": "CSM / Launch CSM / Legacy Support", "value": "Disabled (UEFI only)" } ] },
+    "secure-boot-tpm": {
+      "steps": [
+        { "path": [ "Boot o Security", "Secure Boot" ], "option": "Secure Boot", "value": "Enabled (modo Standard / Windows UEFI)" },
+        { "path": [ "Security o Advanced", "Trusted Computing" ], "option": "fTPM (AMD) / PTT (Intel) / TPM Device", "value": "Enabled / Firmware TPM" }
+      ]
+    },
+    "virtualization": { "steps": [ { "path": [ "Advanced", "CPU Configuration" ], "option": "SVM Mode (AMD) / Intel Virtualization Technology (VT-x)", "value": "Enabled" } ] },
+    "ahci": { "steps": [ { "path": [ "Advanced", "SATA / Storage Configuration" ], "option": "SATA Mode", "value": "AHCI" } ] },
+    "ac-power-loss": { "steps": [ { "path": [ "Advanced", "Power / APM / Chipset" ], "option": "Restore on AC Power Loss / AC Back", "value": "Power On o Last State" } ] },
+    "wol": {
+      "steps": [
+        { "path": [ "Advanced", "Power / APM" ], "option": "ErP / EuP / Deep Sleep", "value": "Disabled" },
+        { "path": [ "Advanced", "Power / APM / Wake Up" ], "option": "Wake on LAN / Power On By PCI-E / Resume by PCI-E", "value": "Enabled" }
+      ]
+    },
+    "amd-cppc": { "steps": [ { "path": [ "Advanced", "AMD CBS", "NBIO Common Options", "SMU Common Options" ], "option": "CPPC y CPPC Preferred Cores", "value": "Enabled" } ] },
+    "cpu-power-default": { "steps": [ { "path": [ "Overclocking / Tweaker" ], "option": "Límites de potencia de la CPU / Multicore Enhancement", "value": "Valores por defecto (sin «Unlimited»)" } ] },
+    "intel-defaults": { "steps": [ { "path": [ "Overclocking / Tweaker" ], "option": "Intel Default Settings / Intel Baseline Profile", "value": "Activar" } ] },
+    "amd-eco": { "steps": [ { "path": [ "Overclocking / AMD Overclocking" ], "option": "ECO Mode", "value": "65 W o 105 W según la CPU" } ] },
+    "fan-curve": { "steps": [ { "path": [ "Hardware Monitor / Fan Control" ], "option": "CPU Fan", "value": "Curva según la temperatura de la CPU" } ] },
+    "fan-silent": { "steps": [ { "path": [ "Hardware Monitor / Fan Control" ], "option": "Fan Profile", "value": "Silent" } ] }
+  },
+  "models": []
+}

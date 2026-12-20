@@ -19,6 +19,29 @@ if (Has("pci-raw"))
     return;
 }
 
+// Guía de BIOS en PDF. La ruta de salida es obligatoria: PCTune nunca guarda archivos sin que el usuario elija dónde.
+if (Has("bios-pdf"))
+{
+    var catalog = PCTune.Core.Profiles.ProfileCatalog.LoadDefault();
+    var profile = catalog.Profiles.FirstOrDefault(p => p.Id == Option("bios-pdf"));
+    var output = Option("--salida");
+    if (profile is null || string.IsNullOrWhiteSpace(output))
+    {
+        Console.WriteLine("Uso: pctune-cli bios-pdf <perfil> --salida <archivo.pdf>");
+        Console.WriteLine("Perfiles: " + string.Join(", ", catalog.Profiles.Select(p => p.Id)));
+        return;
+    }
+    var hw = new HardwareScanner().Scan(progress);
+    var guide = PCTune.Core.Bios.BiosGuideBuilder.Build(profile, catalog, hw,
+        PCTune.Core.Bios.BoardDatabase.Load(), PCTune.Core.Topology.NvidiaSmi.Bar1TotalMiB());
+    PCTune.Pdf.BiosGuidePdf.Generate(guide, Path.GetFullPath(output));
+    Console.WriteLine($"Guía guardada en {Path.GetFullPath(output)}");
+    Console.WriteLine($"Placa: {guide.Board} ({(guide.BoardKnown ? guide.Vendor.Vendor : "guía genérica")})");
+    foreach (var i in guide.Todo) Console.WriteLine($"  [{(i.Status == PCTune.Core.Bios.BiosStatus.Missing ? "falta" : "comprobar")}] {i.Name}: {i.Evidence}");
+    foreach (var i in guide.Done) Console.WriteLine($"  [ok] {i.Name}: {i.Evidence}");
+    return;
+}
+
 // Vista previa de un perfil (solo lectura: la CLI no aplica cambios; eso se hace en la app con confirmación).
 if (Has("perfil") || Has("profile"))
 {

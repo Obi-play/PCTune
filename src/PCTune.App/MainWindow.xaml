@@ -189,7 +189,19 @@
                             </ItemsControl>
 
                             <!-- BIOS -->
-                            <TextBlock Text="Ajustes de BIOS recomendados (PCTune no los cambia: la guía en PDF llega en la etapa 6)" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,6" />
+                            <Grid Margin="0,12,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Ajustes de BIOS recomendados (PCTune no los cambia)" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Reiniciar a la BIOS…" Command="{Binding RebootToFirmwareCommand}" Padding="12,6" Margin="0,0,8,0" />
+                                    <Button Content="Guía de BIOS en PDF…" Command="{Binding BiosPdfCommand}" Padding="12,6" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,6"
+                                       Text="La guía en PDF solo incluye los ajustes que faltan o que no se pueden comprobar desde Windows, con las rutas de menú de tu placa y casillas para marcar." />
                             <ItemsControl ItemsSource="{Binding Bios}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>

@@ -2,7 +2,7 @@
 
 Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drivers, aplica perfiles de rendimiento reversibles según el uso y guía paso a paso en los ajustes de BIOS que no se pueden cambiar desde Windows.
 
-> **Estado:** en desarrollo, etapa 5 de 8 (perfiles con deshacer). Versión 0.5.0.
+> **Estado:** en desarrollo, etapa 6 de 8 (guía de BIOS en PDF). Versión 0.6.0.
 
 ## Principios de seguridad
 
@@ -21,7 +21,7 @@ Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drive
 | 3 | Monitor de temperaturas con gráficas, histórico de 30 días, alertas y detección de throttling | ✅ Hecho |
 | 4 | Salud: SMART, desgaste de SSD, batería, errores WHEA y del visor de eventos | ✅ Hecho |
 | 5 | 12 perfiles de uso: cambios de Windows reversibles con un clic, ajustes de BIOS recomendados, comprobaciones y cambios guiados | ✅ Hecho |
-| 6 | Guía de BIOS en PDF según perfil y placa | Pendiente |
+| 6 | Guía de BIOS en PDF: solo los ajustes que faltan según el perfil y la placa (MSI, ASUS, Gigabyte, ASRock o genérica), con casillas, reinicio directo a la BIOS y advertencias | ✅ Hecho |
 | 7 | Pruebas de estrés con corte por temperatura y benchmark antes/después | Pendiente |
 | 8 | Drivers y periféricos, incluida la revisión de todos los paquetes de drivers y la desinstalación (con confirmación, punto de restauración y registro) de los antiguos o de dispositivos que llevan tiempo sin conectarse | Pendiente |
 
@@ -57,6 +57,7 @@ dotnet run --project src/PCTune.Cli -- pci-raw  # árbol PCI en bruto (para ampl
 dotnet run --project src/PCTune.Cli -- sensores --segundos 5  # sensores, throttling y alertas
 dotnet run --project src/PCTune.Cli -- salud  # discos (SMART con el servicio), batería y visor de eventos
 dotnet run --project src/PCTune.Cli -- perfil gaming-competitivo  # vista previa de un perfil (no cambia nada)
+dotnet run --project src/PCTune.Cli -- bios-pdf gaming-competitivo --salida guia.pdf  # guía de BIOS en PDF
 dotnet test
 ```
 
@@ -68,6 +69,7 @@ src/
   PCTune.App/       Interfaz WPF (sin privilegios)
   PCTune.Cli/       Herramienta de consola
   PCTune.Sensors/   Lectura de sensores con LibreHardwareMonitor
+  PCTune.Pdf/       Guía de BIOS en PDF con QuestPDF
   PCTune.Service/   Servicio con privilegios (lista cerrada de acciones)
 tests/              Pruebas unitarias
 data/               JSON de perfiles, placas y chipsets
@@ -78,4 +80,4 @@ Más detalles en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/CONTRIBUTI
 
 ## Licencia
 
-[MIT](LICENSE). Usa [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0) como biblioteca.
+[MIT](LICENSE). Usa [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0) como biblioteca y [QuestPDF](https://www.questpdf.com) (licencia Community) para los PDF.

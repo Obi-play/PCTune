@@ -8,7 +8,21 @@ Archivos JSON que permiten añadir placas, chipsets y ajustes sin tocar el códi
 | `events.json` | Eventos del registro System que se resumen en la pestaña Salud (proveedor, IDs, gravedad, recomendación) | 4 ✅ |
 | `chipsets.json` | Chipsets, puertos de CPU y GPUs con menos carriles, para estimar de dónde cuelga cada dispositivo | 2 ✅ |
 | `profiles.json` | Los 12 perfiles: cambios de Windows (lista cerrada), ajustes de BIOS, comprobaciones y cambios guiados | 5 ✅ |
-| `boards/*.json` | Nombres y rutas de menú de BIOS por fabricante y modelo de placa | 6 |
+| `boards/*.json` | Rutas de menú de BIOS por fabricante (MSI, ASUS, Gigabyte, ASRock) y guía genérica, con variantes por plataforma y modelo | 6 ✅ |
+
+## boards/*.json
+
+Un archivo por fabricante (`generic.json` se usa si la placa no está). Para cada ajuste de `profiles.json > biosSettings`:
+
+```jsonc
+"rebar": { "steps": [ { "path": ["Settings", "Advanced", "PCI Subsystem Settings"], "option": "Re-Size BAR Support", "value": "Enabled" } ] },
+"virtualization": {
+  "amd":   { "steps": [ { "path": ["OC", "Advanced CPU Configuration"], "option": "SVM Mode", "value": "Enabled" } ] },
+  "intel": { "steps": [ ... ] }
+}
+```
+
+`models` sustituye pasos para modelos concretos (expresión regular sobre el modelo de la placa). Por ejemplo, las MSI B450 llaman «A-XMP» a XMP. Las rutas son orientativas y el PDF lo indica. Si compruebas una ruta en tu placa, añade un modelo con los nombres exactos y abre un PR.
 
 ## alerts.json
 

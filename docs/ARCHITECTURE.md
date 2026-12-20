@@ -115,6 +115,24 @@ Deshacer: los cambios de la operación en orden inverso, con el valor anterior e
 - **Punto de restauración**: activado por defecto. Windows limita los puntos a uno cada 24 h; el servicio levanta ese límite solo durante la creación y lo deja como estaba. Si falla, el usuario elige entre seguir sin él (queda anotado), activar la protección del sistema él mismo o cancelar.
 - **BIOS**: el perfil solo enumera los ajustes recomendados, filtrados por plataforma (por ejemplo, el perfil Intel Default Settings solo aparece en Intel de 13.ª/14.ª generación y CPPC solo en AMD). La guía en PDF llega en la etapa 6.
 
+## Guía de BIOS (etapa 6)
+
+- `BiosStatusDetector` decide qué ajustes ya están bien con lo que Windows deja ver (siempre como estimación):
+  - XMP: velocidad configurada frente a la del número de pieza del kit.
+  - Resizable BAR y Above 4G: tamaño de BAR1 según nvidia-smi.
+  - CSM: modo de arranque más Secure Boot o ReBAR.
+  - Secure Boot, TPM y virtualización: leídos de Windows.
+  - AHCI: driver del controlador SATA.
+  - Lo que no se puede comprobar aparece como «comprobar».
+- `BiosGuideBuilder` ordena los pasos de forma segura: modo de arranque, después lo que depende de él, y XMP al final. Añade avisos según el equipo (por ejemplo, MBR2GPT si arranca en Legacy, o 4 módulos con XMP).
+- `PCTune.Pdf` (QuestPDF, licencia Community) genera el PDF:
+  - Resumen con casillas.
+  - Cómo entrar en la BIOS, con el reinicio directo `shutdown /r /fw /t 0`.
+  - Un apartado por ajuste: ruta, opción y valor.
+  - Página final de advertencias.
+  - Usa las fuentes de Windows (Segoe UI).
+- La app siempre pregunta dónde guardar el PDF. El reinicio a la BIOS pide confirmación y Windows solicita permiso (UAC); no pasa por el servicio.
+
 ## Datos en JSON
 
 `/data` contiene la configuración editable sin tocar el código: perfiles, ajustes por fabricante de placa y la base de datos de chipsets. Ver [data/README.md](../data/README.md).

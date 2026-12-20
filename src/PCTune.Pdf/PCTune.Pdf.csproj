@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Generación de PDF con QuestPDF (licencia Community: gratuita para proyectos de código abierto). -->
+
+  <ItemGroup>
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PCTune.Core\PCTune.Core.csproj" />
+  </ItemGroup>
+
+</Project>

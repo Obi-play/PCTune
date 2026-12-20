@@ -1,0 +1,52 @@
+{
+  // Rutas de BIOS de ASUS (UEFI BIOS Utility). Orientativas: varían entre modelos y versiones de BIOS.
+  "schema": 1,
+  "vendor": "ASUS",
+  "match": "ASUSTeK|\\bASUS\\b",
+  "biosKey": "Supr (Del) o F2 al encender",
+  "bootMenuKey": "F8",
+  "advancedMode": "F7 cambia entre EZ Mode y Advanced Mode",
+  "saveKey": "F10 (guardar y reiniciar)",
+  "settings": {
+    "xmp": {
+      "intel": { "steps": [ { "path": [ "Ai Tweaker" ], "option": "Ai Overclock Tuner", "value": "XMP I" } ] },
+      "amd": { "steps": [ { "path": [ "Ai Tweaker" ], "option": "Ai Overclock Tuner", "value": "D.O.C.P. / EXPO I" } ] }
+    },
+    "above4g": { "steps": [ { "path": [ "Advanced", "PCI Subsystem Settings" ], "option": "Above 4G Decoding", "value": "Enabled" } ] },
+    "rebar": { "steps": [ { "path": [ "Advanced", "PCI Subsystem Settings" ], "option": "Re-Size BAR Support", "value": "Enabled (o Auto)" } ] },
+    "csm-off": { "steps": [ { "path": [ "Boot", "CSM (Compatibility Support Module)" ], "option": "Launch CSM", "value": "Disabled" } ] },
+    "secure-boot-tpm": {
+      "amd": {
+        "steps": [
+          { "path": [ "Boot", "Secure Boot" ], "option": "OS Type", "value": "Windows UEFI mode" },
+          { "path": [ "Advanced", "AMD fTPM configuration" ], "option": "TPM Device Selection", "value": "Firmware TPM" }
+        ]
+      },
+      "intel": {
+        "steps": [
+          { "path": [ "Boot", "Secure Boot" ], "option": "OS Type", "value": "Windows UEFI mode" },
+          { "path": [ "Advanced", "PCH-FW Configuration" ], "option": "PTT", "value": "Enable" }
+        ]
+      }
+    },
+    "virtualization": {
+      "amd": { "steps": [ { "path": [ "Advanced", "CPU Configuration" ], "option": "SVM Mode", "value": "Enabled" } ] },
+      "intel": { "steps": [ { "path": [ "Advanced", "CPU Configuration" ], "option": "Intel (VMX) Virtualization Technology", "value": "Enabled" } ] }
+    },
+    "ahci": { "steps": [ { "path": [ "Advanced", "SATA Configuration" ], "option": "SATA Mode", "value": "AHCI" } ] },
+    "ac-power-loss": { "steps": [ { "path": [ "Advanced", "APM Configuration" ], "option": "Restore AC Power Loss", "value": "Power On o Last State" } ] },
+    "wol": {
+      "steps": [
+        { "path": [ "Advanced", "APM Configuration" ], "option": "ErP Ready", "value": "Disabled" },
+        { "path": [ "Advanced", "APM Configuration" ], "option": "Power On By PCI-E", "value": "Enabled" }
+      ]
+    },
+    "amd-cppc": { "steps": [ { "path": [ "Advanced", "AMD CBS", "NBIO Common Options", "SMU Common Options" ], "option": "CPPC y CPPC Preferred Cores", "value": "Enabled" } ] },
+    "cpu-power-default": { "steps": [ { "path": [ "Ai Tweaker" ], "option": "ASUS MultiCore Enhancement / límites de potencia", "value": "Auto - Lets BIOS Optimize / valores por defecto de Intel o AMD" } ] },
+    "intel-defaults": { "steps": [ { "path": [ "Ai Tweaker" ], "option": "Intel Default Settings", "value": "Intel Default Settings (o Intel Baseline Profile si el disipador es modesto)" } ] },
+    "amd-eco": { "steps": [ { "path": [ "Advanced", "AMD Overclocking" ], "option": "ECO Mode", "value": "65 W o 105 W según la CPU" } ] },
+    "fan-curve": { "steps": [ { "path": [ "Monitor", "Q-Fan Configuration (o F6: Q-Fan Control)" ], "option": "CPU Fan Profile", "value": "Standard o curva manual" } ] },
+    "fan-silent": { "steps": [ { "path": [ "Monitor", "Q-Fan Configuration (o F6: Q-Fan Control)" ], "option": "Fan Profile", "value": "Silent" } ] }
+  },
+  "models": []
+}

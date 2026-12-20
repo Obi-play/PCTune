@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
@@ -51,6 +52,8 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
         _hardware = hardware;
         ApplyCommand = new RelayCommand(ApplyAsync, () => !IsBusy && WindowsItems.Any(i => i.IsSelected));
         UndoLastCommand = new RelayCommand(UndoLastAsync, () => !IsBusy && LastUndoable is not null);
+        BiosPdfCommand = new RelayCommand(BiosPdfAsync, () => !IsBusy && _selected is not null);
+        RebootToFirmwareCommand = new RelayCommand(RebootToFirmwareAsync, () => !IsBusy);
         Profiles = _catalog.Profiles;
         RefreshHistory();
         Selected = Profiles.FirstOrDefault();
@@ -61,6 +64,8 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
     public IReadOnlyList<ProfileDefinition> Profiles { get; }
     public ICommand ApplyCommand { get; }
     public ICommand UndoLastCommand { get; }
+    public ICommand BiosPdfCommand { get; }
+    public ICommand RebootToFirmwareCommand { get; }
     public ObservableCollection<PlanItemRow> WindowsItems { get; } = [];
     public ObservableCollection<BiosItem> Bios { get; } = [];
     public ObservableCollection<CheckRow> Checks { get; } = [];
@@ -194,6 +199,77 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
         if (result.RestorePointFailed) return; // ya se preguntó al usuario
         MessageBox.Show(result.Message, result.Success ? okTitle : "No se completó",
             MessageBoxButton.OK, result.Success ? MessageBoxImage.Information : MessageBoxImage.Warning);
+    }
+
+    /// <summary>Genera la guía de BIOS del perfil. Siempre pregunta dónde guardarla.</summary>
+    private async Task BiosPdfAsync()
+    {
+        if (_selected is not { } profile) return;
+        if (_hardware() is not { } hw)
+        {
+            MessageBox.Show("Espera a que termine el escaneo de hardware.", "PCTune", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Guardar la guía de BIOS",
+            Filter = "PDF (*.pdf)|*.pdf",
+            FileName = $"guia-bios-{profile.Id}.pdf",
+        };
+        if (dlg.ShowDialog() != true) return;
+
+        IsBusy = true;
+        try
+        {
+            Status = "Generando la guía de BIOS…";
+            var path = dlg.FileName;
+            await Task.Run(() =>
+            {
+                var guide = PCTune.Core.Bios.BiosGuideBuilder.Build(profile, _catalog, hw,
+                    PCTune.Core.Bios.BoardDatabase.Load(), PCTune.Core.Topology.NvidiaSmi.Bar1TotalMiB());
+                PCTune.Pdf.BiosGuidePdf.Generate(guide, path);
+            });
+            Status = "Guía guardada en " + path;
+            if (MessageBox.Show($"Guía guardada en:\n{path}\n\n¿Abrirla ahora?", "Guía de BIOS", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
+                Open(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Status = "No se pudo generar la guía: " + e.Message;
+        }
+        finally { IsBusy = false; }
+    }
+
+    /// <summary>
+    /// Reinicia directamente a la BIOS (shutdown /r /fw /t 0). Pide confirmación y Windows pide permiso (UAC):
+    /// la app no se eleva ni lo pide al servicio.
+    /// </summary>
+    private Task RebootToFirmwareAsync()
+    {
+        if (_hardware()?.Firmware?.BootMode == BootMode.Legacy)
+        {
+            MessageBox.Show("Tu equipo arranca en modo Legacy: el reinicio directo a la BIOS solo funciona con arranque UEFI. Reinicia y pulsa la tecla de la BIOS (ver la guía).",
+                "Reiniciar a la BIOS", MessageBoxButton.OK, MessageBoxImage.Information);
+            return Task.CompletedTask;
+        }
+        var ok = MessageBox.Show("El equipo se reiniciará AHORA y entrará en la BIOS.\n\nGuarda tu trabajo y cierra las aplicaciones antes de continuar. " +
+                                 "Windows te pedirá permiso de administrador.\n\n¿Reiniciar a la BIOS?",
+            "Reiniciar a la BIOS", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+        if (ok != MessageBoxResult.Yes) return Task.CompletedTask;
+        try
+        {
+            Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/r /fw /t 0")
+            {
+                UseShellExecute = true,
+                Verb = "runas",
+                WindowStyle = ProcessWindowStyle.Hidden,
+            });
+        }
+        catch (System.ComponentModel.Win32Exception e) when (e.NativeErrorCode == 1223)
+        {
+            Status = "Reinicio cancelado.";
+        }
+        return Task.CompletedTask;
     }
 
     private Task UndoLastAsync() =>

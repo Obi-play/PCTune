@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PCTune.Core\PCTune.Core.csproj" />
+    <ProjectReference Include="..\..\src\PCTune.Pdf\PCTune.Pdf.csproj" />
   </ItemGroup>
 
 </Project>

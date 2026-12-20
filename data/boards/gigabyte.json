@@ -1,0 +1,52 @@
+{
+  // Rutas de BIOS de Gigabyte / AORUS. Orientativas: varían entre modelos y versiones de BIOS.
+  "schema": 1,
+  "vendor": "Gigabyte",
+  "match": "Gigabyte|AORUS",
+  "biosKey": "Supr (Del) al encender",
+  "bootMenuKey": "F12",
+  "advancedMode": "F2 cambia entre Easy Mode y Advanced Mode",
+  "saveKey": "F10 (guardar y reiniciar)",
+  "settings": {
+    "xmp": {
+      "intel": { "steps": [ { "path": [ "Tweaker" ], "option": "Extreme Memory Profile (X.M.P.)", "value": "Profile1" } ] },
+      "amd": { "steps": [ { "path": [ "Tweaker" ], "option": "Extreme Memory Profile (X.M.P.) / EXPO", "value": "Profile1" } ] }
+    },
+    "above4g": { "steps": [ { "path": [ "Settings", "IO Ports" ], "option": "Above 4G Decoding", "value": "Enabled" } ] },
+    "rebar": { "steps": [ { "path": [ "Settings", "IO Ports" ], "option": "Re-Size BAR Support", "value": "Auto (o Enabled)" } ] },
+    "csm-off": { "steps": [ { "path": [ "Boot" ], "option": "CSM Support", "value": "Disabled" } ] },
+    "secure-boot-tpm": {
+      "amd": {
+        "steps": [
+          { "path": [ "Boot", "Secure Boot" ], "option": "Secure Boot", "value": "Enabled" },
+          { "path": [ "Settings", "Miscellaneous" ], "option": "AMD CPU fTPM", "value": "Enabled" }
+        ]
+      },
+      "intel": {
+        "steps": [
+          { "path": [ "Boot", "Secure Boot" ], "option": "Secure Boot", "value": "Enabled" },
+          { "path": [ "Settings", "Miscellaneous" ], "option": "Intel Platform Trust Technology (PTT)", "value": "Enabled" }
+        ]
+      }
+    },
+    "virtualization": {
+      "amd": { "steps": [ { "path": [ "Tweaker", "Advanced CPU Settings" ], "option": "SVM Mode", "value": "Enabled" } ] },
+      "intel": { "steps": [ { "path": [ "Tweaker", "Advanced CPU Settings" ], "option": "Intel Virtualization Technology", "value": "Enabled" } ] }
+    },
+    "ahci": { "steps": [ { "path": [ "Settings", "IO Ports", "SATA Configuration" ], "option": "SATA Mode", "value": "AHCI" } ] },
+    "ac-power-loss": { "steps": [ { "path": [ "Settings", "Platform Power" ], "option": "AC BACK", "value": "Always On o Memory" } ] },
+    "wol": {
+      "steps": [
+        { "path": [ "Settings", "Platform Power" ], "option": "ErP", "value": "Disabled" },
+        { "path": [ "Settings", "Platform Power" ], "option": "Wake on LAN", "value": "Enabled" }
+      ]
+    },
+    "amd-cppc": { "steps": [ { "path": [ "Settings", "AMD CBS", "NBIO Common Options", "SMU Common Options" ], "option": "CPPC y CPPC Preferred Cores", "value": "Enabled" } ] },
+    "cpu-power-default": { "steps": [ { "path": [ "Tweaker", "Advanced CPU Settings" ], "option": "Límites de potencia (PL1/PL2, PPT)", "value": "Auto / valores por defecto" } ] },
+    "intel-defaults": { "steps": [ { "path": [ "Tweaker" ], "option": "Intel Default Settings", "value": "Activar el perfil de Intel" } ] },
+    "amd-eco": { "steps": [ { "path": [ "Tweaker", "Advanced CPU Settings" ], "option": "ECO Mode", "value": "65 W o 105 W según la CPU" } ] },
+    "fan-curve": { "steps": [ { "path": [ "Smart Fan 5 (F6)" ], "option": "CPU_FAN / SYS_FAN", "value": "Normal o curva manual" } ] },
+    "fan-silent": { "steps": [ { "path": [ "Smart Fan 5 (F6)" ], "option": "Fan Speed Control", "value": "Silent" } ] }
+  },
+  "models": []
+}

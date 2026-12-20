@@ -1,0 +1,65 @@
+{
+  // Rutas de BIOS de MSI (Click BIOS 5). Orientativas: los nombres cambian entre modelos y versiones de BIOS.
+  // "amd" / "intel" sustituyen los pasos según la CPU; "models" sustituye por modelo de placa (expresión regular).
+  "schema": 1,
+  "vendor": "MSI",
+  "match": "Micro-Star|\\bMSI\\b",
+  "biosKey": "Supr (Del) repetidamente al encender",
+  "bootMenuKey": "F11",
+  "advancedMode": "F7 cambia entre EZ Mode y Advanced Mode",
+  "saveKey": "F10 (guardar y reiniciar)",
+  "settings": {
+    "xmp": {
+      "steps": [ { "path": [ "EZ Mode (parte superior)" ], "option": "XMP", "value": "Profile 1" } ],
+      "amd": { "steps": [ { "path": [ "EZ Mode (parte superior)" ], "option": "EXPO / A-XMP", "value": "Profile 1" } ] }
+    },
+    "above4g": { "steps": [ { "path": [ "Settings", "Advanced", "PCI Subsystem Settings" ], "option": "Above 4G memory/Crypto Currency mining", "value": "Enabled" } ] },
+    "rebar": { "steps": [ { "path": [ "Settings", "Advanced", "PCI Subsystem Settings" ], "option": "Re-Size BAR Support", "value": "Enabled (o Auto)" } ] },
+    "csm-off": { "steps": [ { "path": [ "Settings", "Advanced", "Windows OS Configuration" ], "option": "BIOS UEFI/CSM Mode", "value": "UEFI" } ] },
+    "secure-boot-tpm": {
+      "steps": [
+        { "path": [ "Settings", "Advanced", "Windows OS Configuration", "Secure Boot" ], "option": "Secure Boot", "value": "Enabled (modo Standard)" },
+        { "path": [ "Settings", "Security", "Trusted Computing" ], "option": "Security Device Support", "value": "Enable" }
+      ],
+      "amd": {
+        "steps": [
+          { "path": [ "Settings", "Advanced", "Windows OS Configuration", "Secure Boot" ], "option": "Secure Boot", "value": "Enabled (modo Standard)" },
+          { "path": [ "Settings", "Security", "Trusted Computing" ], "option": "Security Device Support / AMD fTPM switch", "value": "Enable / AMD CPU fTPM" }
+        ]
+      },
+      "intel": {
+        "steps": [
+          { "path": [ "Settings", "Advanced", "Windows OS Configuration", "Secure Boot" ], "option": "Secure Boot", "value": "Enabled (modo Standard)" },
+          { "path": [ "Settings", "Security", "Trusted Computing" ], "option": "Security Device Support / TPM Device Selection", "value": "Enable / PTT" }
+        ]
+      }
+    },
+    "virtualization": {
+      "amd": { "steps": [ { "path": [ "OC", "Advanced CPU Configuration" ], "option": "SVM Mode", "value": "Enabled" } ] },
+      "intel": { "steps": [ { "path": [ "OC", "CPU Features" ], "option": "Intel Virtualization Tech", "value": "Enabled" } ] }
+    },
+    "ahci": { "steps": [ { "path": [ "Settings", "Advanced", "Integrated Peripherals" ], "option": "SATA Mode", "value": "AHCI Mode" } ] },
+    "ac-power-loss": { "steps": [ { "path": [ "Settings", "Advanced", "Power Management Setup" ], "option": "Restore after AC Power Loss", "value": "Power On o Last State" } ] },
+    "wol": {
+      "steps": [
+        { "path": [ "Settings", "Advanced", "Power Management Setup" ], "option": "ErP Ready", "value": "Disabled" },
+        { "path": [ "Settings", "Advanced", "Wake Up Event Setup" ], "option": "Resume By PCI-E Device", "value": "Enabled" }
+      ]
+    },
+    "amd-cppc": { "steps": [ { "path": [ "Settings", "Advanced", "AMD CBS", "NBIO Common Options", "SMU Common Options" ], "option": "CPPC y CPPC Preferred Cores", "value": "Enabled" } ] },
+    "cpu-power-default": { "steps": [ { "path": [ "OC" ], "option": "Perfiles de potencia / CPU Cooler Tuning", "value": "Valores por defecto (sin límites \"ilimitados\")" } ] },
+    "intel-defaults": { "steps": [ { "path": [ "OC", "Advanced CPU Configuration" ], "option": "Intel Default Settings", "value": "Activar el perfil de Intel" } ] },
+    "amd-eco": { "steps": [ { "path": [ "OC", "AMD Overclocking (acepta el aviso)" ], "option": "Eco Mode", "value": "65 W o 105 W según la CPU" } ] },
+    "fan-curve": { "steps": [ { "path": [ "Hardware Monitor" ], "option": "Smart Fan Mode (CPU Fan / System Fan)", "value": "Curva según la temperatura de la CPU" } ] },
+    "fan-silent": { "steps": [ { "path": [ "Hardware Monitor" ], "option": "Smart Fan Mode", "value": "Perfil Silent" } ] }
+  },
+  "models": [
+    {
+      "match": "B450|X470|B350|X370|A320",
+      "settings": {
+        "xmp": { "steps": [ { "path": [ "EZ Mode (parte superior izquierda)" ], "option": "A-XMP", "value": "Profile 1" } ] },
+        "csm-off": { "steps": [ { "path": [ "Settings", "Advanced", "Windows OS Configuration" ], "option": "Windows 10 WHQL Support / BIOS UEFI/CSM Mode", "value": "Enabled / UEFI" } ] }
+      }
+    }
+  ]
+}
