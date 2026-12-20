@@ -64,6 +64,24 @@ Limitaciones conocidas:
 - En reposo, las GPU bajan la generación del enlace. La medición bajo carga lee los enlaces cada segundo durante 30 s y se queda con el máximo.
 - Un conector USB 3 tiene dos puertos lógicos (USB 2 y SuperSpeed). Para saber si el conector admite USB 3 se usan los puertos "compañeros".
 
+## Monitor de temperaturas (etapa 3)
+
+```
+PCTune.App ──(pipe "PCTune.Service.v1": "sensors")──▶ PCTune.Service ──▶ LibreHardwareMonitor + PawnIO
+     │  si el servicio no responde
+     └──────────────▶ LibreHardwareMonitor en proceso, sin privilegios (GPU y poco más)
+```
+
+- **Named pipe**: solo usuarios autenticados de este equipo; acceso por red denegado. Cada línea es un comando; el servicio solo acepta los de su lista cerrada (`SensorPipe.AllowedCommands`, ahora únicamente `sensors`, de solo lectura). Las peticiones de más de 64 caracteres se rechazan.
+- **Instalación del servicio**: `scripts/instalar-servicio.ps1` lo copia a `%ProgramFiles%\PCTune\Service`. Si el ejecutable estuviera en una carpeta del usuario, cualquiera podría sustituirlo y obtener privilegios.
+- **PawnIO**: LibreHardwareMonitor 0.9.6 lo necesita para la CPU y el chip Super I/O de la placa. PCTune no lo instala por su cuenta: avisa y enlaza a la fuente oficial.
+- **Histórico**: en memoria (1 h a 1 lectura/s) y en disco (`%LOCALAPPDATA%\PCTune\historial`, un CSV al día cada 10 s, 30 días).
+- **Alertas**: `data/alerts.json`. Para avisar, la temperatura tiene que mantenerse `sustainSeconds` sobre el umbral; para dar la alerta por terminada, tiene que bajar `hysteresis` grados por debajo del umbral de aviso.
+- **Throttling** (sin privilegios):
+  - CPU: contador `Processor Information\% Performance Limit` de Windows. Por debajo de 100 % con la CPU a 85 °C o más se considera térmico; si no, límite de potencia.
+  - GPU NVIDIA: `clocks_event_reasons` de nvidia-smi, en un proceso de larga duración metido en un Job Object para que no quede huérfano.
+- **Gráficas** (`Controls/LineChart`): un solo eje Y, como máximo 4 series por gráfica, colores de la paleta validada para daltonismo en orden fijo por sensor, leyenda y etiqueta directa al final de cada línea, umbral con color de estado y texto, cruz con tooltip, y la tabla de sensores como vista alternativa. Los ventiladores (RPM) van en una gráfica aparte, nunca en un segundo eje.
+
 ## Datos en JSON
 
 `/data` contiene la configuración editable sin tocar el código: perfiles, ajustes por fabricante de placa y la base de datos de chipsets. Ver [data/README.md](../data/README.md).

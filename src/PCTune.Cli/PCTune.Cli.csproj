@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PCTune.Core\PCTune.Core.csproj" />
+    <ProjectReference Include="..\PCTune.Sensors\PCTune.Sensors.csproj" />
   </ItemGroup>
 
 </Project>

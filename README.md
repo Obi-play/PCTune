@@ -2,7 +2,7 @@
 
 Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drivers, aplica perfiles de rendimiento reversibles según el uso y guía paso a paso en los ajustes de BIOS que no se pueden cambiar desde Windows.
 
-> **Estado:** en desarrollo, etapa 2 de 8 (topología PCIe/USB). Versión 0.2.0.
+> **Estado:** en desarrollo, etapa 3 de 8 (monitor de temperaturas). Versión 0.3.0.
 
 ## Principios de seguridad
 
@@ -18,12 +18,12 @@ Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drive
 |---|---------|--------|
 | 1 | Escáner de hardware: CPU, GPU, placa y BIOS, RAM, discos, UEFI/Legacy, Secure Boot, TPM, virtualización y drivers | ✅ Hecho |
 | 2 | Topología PCIe/USB: enlace actual frente a máximo (también bajo carga), CPU o chipset, USB lentos, errores CRC SATA | ✅ Hecho |
-| 3 | Monitor de temperaturas con gráficas, histórico, alertas y detección de throttling | Pendiente |
+| 3 | Monitor de temperaturas con gráficas, histórico de 30 días, alertas y detección de throttling | ✅ Hecho |
 | 4 | Salud: SMART, desgaste de SSD, batería, errores WHEA y del visor de eventos | Pendiente |
 | 5 | Perfiles de uso con deshacer | Pendiente |
 | 6 | Guía de BIOS en PDF según perfil y placa | Pendiente |
 | 7 | Pruebas de estrés con corte por temperatura y benchmark antes/después | Pendiente |
-| 8 | Drivers y periféricos | Pendiente |
+| 8 | Drivers y periféricos, incluida la revisión de todos los paquetes de drivers y la desinstalación (con confirmación, punto de restauración y registro) de los antiguos o de dispositivos que llevan tiempo sin conectarse | Pendiente |
 
 Perfiles previstos: Gaming competitivo, Gaming AAA, Streaming, Edición de vídeo/foto, Render 3D, Programación, Oficina, Portátil con batería, Silencioso, Servidor/homelab, IA/ML y Equipo antiguo.
 
@@ -31,6 +31,19 @@ Perfiles previstos: Gaming competitivo, Gaming AAA, Streaming, Edición de víde
 
 - Windows 10 (21H2 o posterior) o Windows 11, x64.
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) para compilar.
+- Para la temperatura de CPU y placa: el servicio de PCTune y [PawnIO](https://pawnio.eu) (`winget install namazso.PawnIO`), el driver firmado que usa LibreHardwareMonitor.
+
+## Servicio con privilegios
+
+La interfaz nunca pide permisos de administrador. Los sensores que los necesitan los lee `PCTune.Service`, que la app consulta por un named pipe local de solo lectura.
+
+```powershell
+dotnet publish src/PCTune.Service -c Release -o publish/service
+.\scripts\instalar-servicio.ps1      # como administrador; lo copia a Archivos de programa
+.\scripts\desinstalar-servicio.ps1   # para quitarlo
+```
+
+Sin el servicio, la app sigue funcionando y muestra los sensores accesibles sin privilegios (GPU, por ejemplo).
 
 ## Compilar y ejecutar
 
@@ -41,6 +54,7 @@ dotnet run --project src/PCTune.Cli          # informe en consola
 dotnet run --project src/PCTune.Cli -- --json  # informe en JSON
 dotnet run --project src/PCTune.Cli -- topologia --carga 30  # enlaces PCIe/USB, midiendo 30 s bajo carga
 dotnet run --project src/PCTune.Cli -- pci-raw  # árbol PCI en bruto (para ampliar data/chipsets.json)
+dotnet run --project src/PCTune.Cli -- sensores --segundos 5  # sensores, throttling y alertas
 dotnet test
 ```
 
@@ -51,6 +65,7 @@ src/
   PCTune.Core/      Núcleo de escaneo y análisis (sin privilegios)
   PCTune.App/       Interfaz WPF (sin privilegios)
   PCTune.Cli/       Herramienta de consola
+  PCTune.Sensors/   Lectura de sensores con LibreHardwareMonitor
   PCTune.Service/   Servicio con privilegios (lista cerrada de acciones)
 tests/              Pruebas unitarias
 data/               JSON de perfiles, placas y chipsets
@@ -61,4 +76,4 @@ Más detalles en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/CONTRIBUTI
 
 ## Licencia
 
-[MIT](LICENSE)
+[MIT](LICENSE). Usa [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0) como biblioteca.

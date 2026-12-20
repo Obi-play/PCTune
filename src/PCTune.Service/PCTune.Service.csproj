@@ -2,7 +2,7 @@
 
   <!--
     Servicio de Windows con privilegios. Solo ejecuta la lista cerrada de PrivilegedAction.
-    En la etapa 1 es un esqueleto: no ejecuta ninguna acción todavía.
+    Etapa 3: sirve lecturas de sensores (solo lectura) por named pipe. Aún no ejecuta acciones.
   -->
 
   <PropertyGroup>
@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PCTune.Core\PCTune.Core.csproj" />
+    <ProjectReference Include="..\PCTune.Sensors\PCTune.Sensors.csproj" />
   </ItemGroup>
 
 </Project>

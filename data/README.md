@@ -4,9 +4,27 @@ Archivos JSON que permiten añadir placas, chipsets y ajustes sin tocar el códi
 
 | Ruta | Contenido | Etapa |
 |------|-----------|-------|
+| `alerts.json` | Umbrales de alerta de temperatura por componente y sensor | 3 ✅ |
 | `chipsets.json` | Chipsets, puertos de CPU y GPUs con menos carriles, para estimar de dónde cuelga cada dispositivo | 2 ✅ |
 | `profiles/*.json` | Cambios de Windows y ajustes de BIOS recomendados por perfil | 5 |
 | `boards/*.json` | Nombres y rutas de menú de BIOS por fabricante y modelo de placa | 6 |
+
+## alerts.json
+
+Se aplica la **primera** regla que encaje, así que van de la más específica a la más general.
+
+```jsonc
+{
+  "sustainSeconds": 5,   // segundos sobre el umbral antes de avisar (ignora picos)
+  "hysteresis": 3,       // grados por debajo del umbral de aviso para dar la alerta por terminada
+  "rules": [
+    { "component": "Gpu", "sensor": "Hot ?Spot|Memory|Junction", "warning": 95, "critical": 105 },
+    { "component": "Storage", "idPattern": "nvme", "warning": 70, "critical": 80 }
+  ]
+}
+```
+
+`component`: `Cpu`, `Gpu`, `Storage`, `Motherboard` o `Memory`. `sensor` e `idPattern` son expresiones regulares opcionales sobre el nombre y el identificador del sensor.
 
 ## chipsets.json
 

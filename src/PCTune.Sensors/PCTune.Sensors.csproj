@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Lectura de sensores con LibreHardwareMonitor (MPL-2.0).
+    Con privilegios (servicio) ve todos los sensores; sin ellos, solo los accesibles para un usuario normal.
+  -->
+
+  <ItemGroup>
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PCTune.Core\PCTune.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -13,6 +13,8 @@ public partial class MainWindow : Window
             var vm = (MainViewModel)DataContext;
             vm.ScanCommand.Execute(null);
             vm.Topology.ScanCommand.Execute(null);
+            _ = vm.Monitor.StartAsync();
         };
+        Closed += (_, _) => ((MainViewModel)DataContext).Monitor.Dispose();
     }
 }

@@ -3,7 +3,8 @@
   <!-- Núcleo: escaneo y lógica. Se ejecuta SIN privilegios de administrador. -->
 
   <ItemGroup>
-    <PackageReference Include="System.Management" Version="10.0.0" />
+    <PackageReference Include="System.Management" Version="10.0.2" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.2" />
   </ItemGroup>
 
   <ItemGroup>

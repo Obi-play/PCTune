@@ -1,0 +1,20 @@
+{
+  // Umbrales de alerta de temperatura (°C). Se aplica la PRIMERA regla que encaje,
+  // así que van de la más específica a la más general.
+  // "sensor" e "idPattern" son expresiones regulares opcionales sobre el nombre y el identificador del sensor.
+  "schema": 1,
+  "sustainSeconds": 5,
+  "hysteresis": 3,
+  "rules": [
+    { "component": "Cpu", "warning": 90, "critical": 95 },
+
+    { "component": "Gpu", "sensor": "Hot ?Spot|Memory|Junction", "warning": 95, "critical": 105 },
+    { "component": "Gpu", "warning": 85, "critical": 90 },
+
+    { "component": "Storage", "idPattern": "nvme", "warning": 70, "critical": 80 },
+    { "component": "Storage", "warning": 55, "critical": 65 },
+
+    { "component": "Motherboard", "warning": 80, "critical": 95 },
+    { "component": "Memory", "warning": 75, "critical": 85 }
+  ]
+}

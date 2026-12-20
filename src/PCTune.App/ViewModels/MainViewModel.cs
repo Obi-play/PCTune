@@ -39,6 +39,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public TopologyViewModel Topology { get; } = new();
 
+    public MonitorViewModel Monitor { get; } = new();
+
     public ObservableCollection<ReportGroup> Groups { get; } = [];
     public ObservableCollection<FindingItem> Findings { get; } = [];
     public ObservableCollection<ScanIssue> Issues { get; } = [];

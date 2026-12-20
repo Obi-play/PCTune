@@ -19,6 +19,46 @@ if (Has("pci-raw"))
     return;
 }
 
+if (Has("sensores") || Has("sensors"))
+{
+    var seconds = int.TryParse(Option("--segundos"), out var n) && n > 0 ? n : 3;
+    using var monitor = new PCTune.Core.Monitoring.TemperatureMonitor(PCTune.Sensors.SensorSources.Connect());
+    PCTune.Core.Monitoring.MonitorFrame? frame = null;
+    for (int i = 0; i < seconds; i++)
+    {
+        frame = monitor.Tick();
+        if (i < seconds - 1) await Task.Delay(1000);
+    }
+    if (json)
+    {
+        Console.WriteLine(ReportSerializer.ToJson(frame));
+        return;
+    }
+    Console.WriteLine($"Fuente: {frame!.Reading.Source}");
+    if (frame.Reading.Hint is { } hint) Console.WriteLine($"Aviso: {hint}");
+    foreach (var g in frame!.Reading.Sensors.GroupBy(s => s.Component))
+    {
+        Console.WriteLine($"== {g.Key} ==");
+        foreach (var s in g)
+        {
+            var series = monitor.History.All().First(x => x.Meta.Id == s.Id);
+            var unit = s.Kind switch
+            {
+                PCTune.Core.Monitoring.SensorKind.Temperature => "°C",
+                PCTune.Core.Monitoring.SensorKind.Fan => "RPM",
+                PCTune.Core.Monitoring.SensorKind.Load => "%",
+                _ => "W",
+            };
+            Console.WriteLine($"  {s.Name,-28} {s.Value,8:0.0} {unit,-4} (mín {series.Min:0.0} · máx {series.Max:0.0})");
+        }
+    }
+    Console.WriteLine("== Throttling ==");
+    foreach (var t in frame.Throttling) Console.WriteLine($"  {t.Component}: {t.Detail}");
+    if (frame.Throttling.Count == 0) Console.WriteLine("  No detectado");
+    foreach (var a in monitor.AlertLog) Console.WriteLine($"  ALERTA {a.Text}");
+    return;
+}
+
 if (Has("topologia") || Has("topology"))
 {
     var scanner = new TopologyScanner();
