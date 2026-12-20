@@ -12,7 +12,8 @@ public static class SensorPipe
 {
     public const string PipeName = "PCTune.Service.v1";
     public const string SensorsCommand = "sensors";
-    public static readonly IReadOnlySet<string> AllowedCommands = new HashSet<string> { SensorsCommand };
+    public const string HealthCommand = "health";
+    public static readonly IReadOnlySet<string> AllowedCommands = new HashSet<string> { SensorsCommand, HealthCommand };
     public const int MaxRequestLength = 64;
 
     public static readonly JsonSerializerOptions Json = new()

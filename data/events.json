@@ -1,0 +1,73 @@
+{
+  // Eventos del registro "System" que PCTune resume en la pestaña Salud (últimos 30 días).
+  // severity: Info, Warning o Critical. warnAt: a partir de cuántos eventos sube a "Warning" (si severity es Info).
+  "schema": 1,
+  "rules": [
+    {
+      "category": "whea-fatal",
+      "provider": "Microsoft-Windows-WHEA-Logger",
+      "ids": [ 1, 18, 20, 46 ],
+      "title": "Errores fatales de hardware (WHEA)",
+      "severity": "Critical",
+      "recommendation": "Provocan pantallazos o reinicios. Desactiva temporalmente XMP/EXPO y cualquier overclock o undervolt, actualiza la BIOS y haz una prueba de estrés de CPU y RAM. El mensaje indica el componente (procesador, memoria o bus PCIe)."
+    },
+    {
+      "category": "whea-corrected",
+      "provider": "Microsoft-Windows-WHEA-Logger",
+      "ids": [ 17, 19, 47 ],
+      "title": "Errores de hardware corregidos (WHEA)",
+      "severity": "Info",
+      "warnAt": 10,
+      "recommendation": "Unos pocos son normales. Si son muchos: en PCIe suele ser el slot, un riser o la gestión de energía (ASPM); en CPU o memoria, XMP/EXPO o un overclock inestable. Revisa el componente que indica el mensaje."
+    },
+    {
+      "category": "unexpected-shutdown",
+      "provider": "Microsoft-Windows-Kernel-Power",
+      "ids": [ 41 ],
+      "title": "Apagados o reinicios inesperados",
+      "severity": "Warning",
+      "recommendation": "Corte de luz, botón de reinicio, fuente de alimentación o inestabilidad (overclock, XMP, temperatura). Si coinciden con pantallazos, revisa también los errores WHEA y los pantallazos azules."
+    },
+    {
+      "category": "bugcheck",
+      "provider": "Microsoft-Windows-WER-SystemErrorReporting",
+      "ids": [ 1001 ],
+      "title": "Pantallazos azules (BSOD)",
+      "severity": "Warning",
+      "recommendation": "El mensaje incluye el código de error. Si se repite el mismo, busca el driver implicado; si varían, sospecha de RAM (XMP), overclock o temperatura y haz una prueba de estrés."
+    },
+    {
+      "category": "gpu-tdr",
+      "provider": "Display",
+      "ids": [ 4101 ],
+      "title": "El driver de gráficos dejó de responder y se recuperó",
+      "severity": "Info",
+      "warnAt": 3,
+      "recommendation": "Actualiza o reinstala el driver de la GPU (del fabricante), quita overclock de la GPU y revisa su temperatura y los cables de alimentación."
+    },
+    {
+      "category": "disk-io",
+      "provider": "disk",
+      "ids": [ 7, 51, 153 ],
+      "title": "Errores de entrada/salida en disco",
+      "severity": "Warning",
+      "recommendation": "Revisa la salud SMART del disco indicado y, si es SATA, cambia el cable y prueba otro puerto. Haz copia de seguridad si hay sectores reasignados o pendientes."
+    },
+    {
+      "category": "ntfs",
+      "provider": "Ntfs",
+      "ids": [ 55, 98 ],
+      "title": "Errores del sistema de archivos (NTFS)",
+      "severity": "Warning",
+      "recommendation": "Ejecuta «chkdsk /scan» en la unidad afectada y revisa la salud del disco."
+    },
+    {
+      "category": "nvme",
+      "provider": "stornvme",
+      "ids": [ 11, 129 ],
+      "title": "Reinicios o errores del controlador NVMe",
+      "severity": "Warning",
+      "recommendation": "Actualiza el firmware del SSD con la herramienta del fabricante (PCTune no lo instala), revisa la temperatura del SSD y, si persiste, prueba otra ranura M.2."
+    }
+  ]
+}

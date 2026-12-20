@@ -138,10 +138,10 @@ public static class TopologyAnalyzer
             if (s.PreviousCount is { } prev && s.Count > prev)
                 f.Add(new(FindingSeverity.Warning, s.Disk, $"Los errores CRC SATA siguen aumentando ({prev} → {s.Count})", cause, rec));
             else if (s.PreviousCount is null)
-                f.Add(new(FindingSeverity.Warning, s.Disk, $"{s.Count} errores CRC SATA registrados", cause,
+                f.Add(new(FindingSeverity.Warning, s.Disk, $"{s.Count} {(s.Count == 1 ? "error CRC SATA registrado" : "errores CRC SATA registrados")}", cause,
                     rec + " PCTune guarda el valor actual para comprobar en el próximo escaneo si sigue subiendo."));
             else
-                f.Add(new(FindingSeverity.Info, s.Disk, $"{s.Count} errores CRC SATA antiguos (sin aumentos desde la última comprobación)",
+                f.Add(new(FindingSeverity.Info, s.Disk, $"{s.Count} {(s.Count == 1 ? "error CRC SATA antiguo" : "errores CRC SATA antiguos")} (sin aumentos desde la última comprobación)",
                     "Errores registrados en el pasado; no han aumentado.", "No hace falta hacer nada mientras el contador no suba."));
         }
     }

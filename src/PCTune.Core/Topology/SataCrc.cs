@@ -15,6 +15,21 @@ internal static class SataCrc
 
     public static List<SataCrcReading> Read()
     {
+        // Con el servicio en marcha, SMART llega por él (sin necesidad de que la app sea administradora).
+        if (Monitoring.ServiceClient.TryRequest<List<Health.DiskHealthInfo>>(Monitoring.SensorPipe.HealthCommand) is { } fromService)
+        {
+            var hist = LoadHistory();
+            var result = fromService.Where(d => d.Bus == Models.DiskBusType.Sata).Select(d =>
+            {
+                var key = string.IsNullOrEmpty(d.Serial) ? d.Name : d.Serial;
+                ulong? prev = hist.TryGetValue(key, out var p) ? p : null;
+                if (d.CrcErrors is { } c) hist[key] = c;
+                return new SataCrcReading(d.Name, d.CrcErrors, prev, d.CrcErrors is null ? SmartReadStatus.NotAvailable : SmartReadStatus.Ok);
+            }).ToList();
+            SaveHistory(hist);
+            return result;
+        }
+
         var disks = Wmi.Query("SELECT FriendlyName, Model, SerialNumber, BusType FROM MSFT_PhysicalDisk", Wmi.Storage)
             .Where(d => Wmi.U16(d, "BusType") == 11) // SATA
             .Select(d => (Name: Wmi.Str(d, "FriendlyName") ?? Wmi.Str(d, "Model") ?? "Disco SATA", Model: Wmi.Str(d, "Model") ?? "", Serial: Wmi.Str(d, "SerialNumber") ?? ""))

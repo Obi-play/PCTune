@@ -193,6 +193,136 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- Salud: discos, batería y visor de eventos -->
+            <TabItem Header="Salud" DataContext="{Binding Health}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,12,4,4">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Source}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Status}" Opacity="0.7" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Escanear" Command="{Binding ScanCommand}" Padding="12,6" VerticalAlignment="Top" />
+                        </Grid>
+
+                        <TextBlock Text="Hallazgos y recomendaciones" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="Sin problemas de salud detectados." Opacity="0.65" Margin="0,0,0,8">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Findings.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{Binding Findings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:HealthFindingItem}">
+                                    <Border Margin="0,0,0,8" Padding="12,10" CornerRadius="6" BorderThickness="1"
+                                            Background="{StaticResource CardBackground}" BorderBrush="{StaticResource CardBorder}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Icon}" FontSize="16" Margin="0,2,12,0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap">
+                                                    <Run Text="{Binding Subject, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding Title, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Opacity="0.8" Margin="0,2,0,0" />
+                                                <TextBlock TextWrapping="Wrap" Opacity="0.8" Margin="0,2,0,0">
+                                                    <Run Text="Recomendación: " FontWeight="SemiBold" /><Run Text="{Binding Recommendation, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Discos" FontSize="16" FontWeight="SemiBold" Margin="0,10,0,6" />
+                        <DataGrid ItemsSource="{Binding Disks}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="None">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Disco" Binding="{Binding Name}" Width="2*" />
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding Type}" Width="Auto" />
+                                <DataGridTextColumn Header="Estado" Binding="{Binding Status}" Width="Auto" />
+                                <DataGridTextColumn Header="Desgaste" Binding="{Binding Wear}" Width="Auto" />
+                                <DataGridTextColumn Header="Reserva" Binding="{Binding Spare}" Width="Auto" />
+                                <DataGridTextColumn Header="Horas" Binding="{Binding Hours}" Width="Auto" />
+                                <DataGridTextColumn Header="Temp." Binding="{Binding Temperature}" Width="Auto" />
+                                <DataGridTextColumn Header="Reasignados" Binding="{Binding Reallocated}" Width="Auto" />
+                                <DataGridTextColumn Header="Pendientes" Binding="{Binding Pending}" Width="Auto" />
+                                <DataGridTextColumn Header="Errores" Binding="{Binding Errors}" Width="Auto" />
+                                <DataGridTextColumn Header="CRC" Binding="{Binding Crc}" Width="Auto" />
+                                <DataGridTextColumn Header="Escrito" Binding="{Binding Written}" Width="Auto" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Batería" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,6" />
+                        <TextBlock Text="Este equipo no tiene batería." Opacity="0.65">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Batteries.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{Binding Batteries}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:BatteryRow}">
+                                    <TextBlock Margin="0,2" TextWrapping="Wrap">
+                                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " />
+                                        <Run Text="{Binding Capacity, Mode=OneWay}" /><Run Text=" · salud " /><Run Text="{Binding Health, Mode=OneWay}" />
+                                        <Run Text=" · ciclos " /><Run Text="{Binding Cycles, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Visor de eventos (últimos 30 días)" FontSize="16" FontWeight="SemiBold" Margin="0,14,0,6" />
+                        <DataGrid ItemsSource="{Binding Events}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="None">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding Title}" Width="2*" />
+                                <DataGridTextColumn Header="Veces" Binding="{Binding Count}" Width="Auto" />
+                                <DataGridTextColumn Header="Último" Binding="{Binding Last}" Width="Auto" />
+                                <DataGridTemplateColumn Header="Último mensaje" Width="3*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Sample}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Sample}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <ItemsControl ItemsSource="{Binding Issues}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,2">
+                                        <Run Text="No se pudo leer" /> <Run Text="{Binding Section, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=":" />
+                                        <Run Text="{Binding Message, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- Topología PCIe / USB -->
             <TabItem Header="PCIe / USB" DataContext="{Binding Topology}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

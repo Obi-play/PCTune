@@ -41,6 +41,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public MonitorViewModel Monitor { get; } = new();
 
+    public HealthViewModel Health { get; } = new();
+
     public ObservableCollection<ReportGroup> Groups { get; } = [];
     public ObservableCollection<FindingItem> Findings { get; } = [];
     public ObservableCollection<ScanIssue> Issues { get; } = [];

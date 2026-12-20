@@ -82,6 +82,19 @@ PCTune.App ──(pipe "PCTune.Service.v1": "sensors")──▶ PCTune.Service �
   - GPU NVIDIA: `clocks_event_reasons` de nvidia-smi, en un proceso de larga duración metido en un Job Object para que no quede huérfano.
 - **Gráficas** (`Controls/LineChart`): un solo eje Y, como máximo 4 series por gráfica, colores de la paleta validada para daltonismo en orden fijo por sensor, leyenda y etiqueta directa al final de cada línea, umbral con color de estado y texto, cruz con tooltip, y la tabla de sensores como vista alternativa. Los ventiladores (RPM) van en una gráfica aparte, nunca en un segundo eje.
 
+## Salud (etapa 4)
+
+| Dato | Fuente | Privilegios |
+|------|--------|-------------|
+| Estado general del disco | `MSFT_PhysicalDisk.HealthStatus` | No |
+| SMART SATA (5, 9, 187, 194, 197, 198, 199) y predicción de fallo | `MSStorageDriver_ATAPISmartData` / `FailurePredictStatus` | Sí (servicio) |
+| NVMe: desgaste, reserva, horas, apagados bruscos, errores de medio, TB escritos, aviso crítico | Log page 0x02 vía `IOCTL_STORAGE_QUERY_PROPERTY` | Sí (servicio) |
+| Contadores de fiabilidad | `MSFT_StorageReliabilityCounter` | Sí (servicio) |
+| Batería | `IOCTL_BATTERY_QUERY_INFORMATION` | No |
+| WHEA, apagados inesperados, BSOD, TDR de GPU, errores de disco/NTFS/NVMe | Registro System según `data/events.json` | No |
+
+El servicio responde al comando de solo lectura `health`. Sin servicio, la app muestra el estado general de Windows y explica por qué faltan los datos SMART. Los errores CRC SATA de la pestaña PCIe/USB también se obtienen por el servicio.
+
 ## Datos en JSON
 
 `/data` contiene la configuración editable sin tocar el código: perfiles, ajustes por fabricante de placa y la base de datos de chipsets. Ver [data/README.md](../data/README.md).

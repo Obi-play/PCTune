@@ -14,6 +14,7 @@ public partial class MainWindow : Window
             vm.ScanCommand.Execute(null);
             vm.Topology.ScanCommand.Execute(null);
             _ = vm.Monitor.StartAsync();
+            vm.Health.ScanCommand.Execute(null);
         };
         Closed += (_, _) => ((MainViewModel)DataContext).Monitor.Dispose();
     }

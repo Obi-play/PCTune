@@ -2,6 +2,7 @@ using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
+using PCTune.Core.Health;
 using PCTune.Core.Monitoring;
 using PCTune.Core.Privileged;
 using PCTune.Sensors;
@@ -111,7 +112,9 @@ internal sealed class PipeServer(SensorCache sensors, ILogger<PipeServer> logger
                     await writer.WriteLineAsync("{\"error\":\"comando no permitido\"}");
                     continue;
                 }
-                var json = JsonSerializer.Serialize(sensors.Read(), SensorPipe.Json);
+                var json = line == SensorPipe.HealthCommand
+                    ? JsonSerializer.Serialize(DiskHealthReader.Full(), SensorPipe.Json)
+                    : JsonSerializer.Serialize(sensors.Read(), SensorPipe.Json);
                 await writer.WriteLineAsync(json);
             }
         }

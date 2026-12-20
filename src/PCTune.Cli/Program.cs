@@ -19,6 +19,47 @@ if (Has("pci-raw"))
     return;
 }
 
+if (Has("salud") || Has("health"))
+{
+    var health = new PCTune.Core.Health.HealthScanner().Scan(progress);
+    if (json)
+    {
+        Console.WriteLine(ReportSerializer.ToJson(health));
+        return;
+    }
+    Console.WriteLine();
+    Console.WriteLine($"== Discos ==  fuente: {health.DiskSource}");
+    foreach (var d in health.Disks)
+    {
+        Console.WriteLine($"  {d.Name} [{d.Bus} {d.Media}] salud Windows: {d.WindowsHealth}");
+        Console.WriteLine($"      desgaste {V(d.WearPercent, "%")} · reserva {V(d.AvailableSparePercent, "%")} · horas {V(d.PowerOnHours)} · temp {V(d.TemperatureC, "°C")}" +
+                          $" · reasignados {V(d.Reallocated)} · pendientes {V(d.Pending)} · no corregibles {V(d.Uncorrectable)} · CRC {V(d.CrcErrors)}" +
+                          $" · errores NVMe {V(d.MediaErrors)} · apagados bruscos {V(d.UnsafeShutdowns)}" +
+                          (d.TerabytesWrittenTimes100 is { } tbw ? $" · escritos {tbw / 100.0:0.00} TB" : ""));
+    }
+    Console.WriteLine();
+    Console.WriteLine("== Batería ==");
+    foreach (var b in health.Batteries)
+        Console.WriteLine($"  {b.Name}: {b.FullChargeCapacityMWh / 1000.0:0.#} Wh de {b.DesignedCapacityMWh / 1000.0:0.#} Wh ({b.HealthPercent:0} %) · ciclos {V(b.CycleCount)}");
+    if (health.Batteries.Count == 0) Console.WriteLine("  No hay batería");
+    Console.WriteLine();
+    Console.WriteLine($"== Visor de eventos (últimos {PCTune.Core.Health.HealthReport.EventDays} días) ==");
+    foreach (var e in health.Events) Console.WriteLine($"  {Tag(e.Severity)} {e.Title}: {e.Count} (último {e.Last:g})");
+    if (health.Events.Count == 0) Console.WriteLine("  Sin eventos relevantes");
+    Console.WriteLine();
+    Console.WriteLine("== Hallazgos ==");
+    foreach (var f in health.Findings)
+    {
+        Console.WriteLine($"  {Tag(f.Severity)} {f.Subject}: {f.Title}");
+        Console.WriteLine($"            {f.Detail}");
+        Console.WriteLine($"            Recomendación: {f.Recommendation}");
+    }
+    PrintIssues(health.Issues);
+    return;
+
+    static string V<T>(T? v, string unit = "") where T : struct => v is null ? "—" : $"{v}{(unit.Length > 0 ? " " + unit : "")}";
+}
+
 if (Has("sensores") || Has("sensors"))
 {
     var seconds = int.TryParse(Option("--segundos"), out var n) && n > 0 ? n : 3;
