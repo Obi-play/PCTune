@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Interfaz WPF. Se ejecuta SIN privilegios (asInvoker en app.manifest). -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>PCTune</AssemblyName>
+    <RootNamespace>PCTune.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF0001: ThemeMode (tema Fluent) está marcado como experimental en .NET 9/10 -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PCTune.Core\PCTune.Core.csproj" />
+  </ItemGroup>
+
+</Project>

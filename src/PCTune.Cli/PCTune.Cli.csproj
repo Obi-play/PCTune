@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Herramienta de consola (sin privilegios): pctune-cli (texto) o pctune-cli con la opción json. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>pctune-cli</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PCTune.Core\PCTune.Core.csproj" />
+  </ItemGroup>
+
+</Project>
