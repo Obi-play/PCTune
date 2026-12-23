@@ -26,7 +26,10 @@ if (-not (Test-Path $exeOrigen)) {
 }
 
 # Cerrar la app si está abierta para poder actualizar los archivos
-Get-Process PCTune -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$destino*" } | Stop-Process -Force
+$abiertas = @(Get-Process PCTune -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$destino*" })
+$abiertas | Stop-Process -Force
+# Esperar a que terminen de cerrarse: si no, sus archivos siguen en uso y no se pueden sustituir.
+$abiertas | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
 
 New-Item -ItemType Directory -Force $destino | Out-Null
 Copy-Item (Join-Path $Origen "*") $destino -Recurse -Force

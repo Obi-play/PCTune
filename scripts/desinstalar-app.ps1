@@ -7,7 +7,10 @@
 $ErrorActionPreference = "Stop"
 $destino = Join-Path $env:ProgramFiles "PCTune\App"
 
-Get-Process PCTune -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$destino*" } | Stop-Process -Force
+$abiertas = @(Get-Process PCTune -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$destino*" })
+$abiertas | Stop-Process -Force
+# Esperar a que terminen de cerrarse: si no, sus archivos siguen en uso y no se pueden sustituir.
+$abiertas | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
 
 $lnk = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\PCTune.lnk"
 if (Test-Path $lnk) { Remove-Item $lnk -Force }
