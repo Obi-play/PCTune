@@ -150,7 +150,8 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IDisposable
     public event Action? Ticked;
 
     /// <summary>Lista de procesos: solo se calcula mientras la página Rendimiento está abierta.</summary>
-    public bool ProcessesActive { get; set; }
+    public bool ProcessesActive { get => _processesActive; set { _processesActive = value; _tickCount = 0; } }
+    private bool _processesActive;
 
     public string Source { get => _source; private set => Set(ref _source, value); }
 

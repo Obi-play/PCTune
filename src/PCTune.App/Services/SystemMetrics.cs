@@ -128,10 +128,15 @@ public sealed class ProcessSampler
     private Dictionary<int, TimeSpan> _last = [];
     private long _lastTicks;
 
-    public List<ProcessUsage> Top(int count)
+    /// <summary>
+    /// null = esta lectura solo sirve de referencia (la primera, o tras más de 5 s sin leer: el uso quedaría
+    /// repartido entre todo ese tiempo y saldría casi a cero).
+    /// </summary>
+    public List<ProcessUsage>? Top(int count)
     {
         var now = Stopwatch.GetTimestamp();
         var elapsed = _lastTicks == 0 ? TimeSpan.Zero : Stopwatch.GetElapsedTime(_lastTicks, now);
+        var valid = elapsed > TimeSpan.Zero && elapsed <= TimeSpan.FromSeconds(5);
         var current = new Dictionary<int, TimeSpan>();
         var rows = new List<ProcessUsage>();
         foreach (var p in Process.GetProcesses())
@@ -153,6 +158,7 @@ public sealed class ProcessSampler
         }
         _last = current;
         _lastTicks = now;
+        if (!valid) return null;
         // Agrupar por nombre (navegadores y similares abren muchos procesos)
         return rows.GroupBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
             .Select(g => new ProcessUsage(g.Key, g.Sum(r => r.CpuPercent), (ulong)g.Sum(r => (long)r.MemoryBytes)))
