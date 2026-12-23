@@ -8,9 +8,16 @@
     <AssemblyName>PCTune</AssemblyName>
     <RootNamespace>PCTune.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icono del ejecutable (menú Inicio, barra de tareas, Aplicaciones instaladas): la P del logotipo -->
+    <ApplicationIcon>Assets\pctune.ico</ApplicationIcon>
     <!-- WPF0001: ThemeMode (tema Fluent) está marcado como experimental en .NET 9/10 -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\pctune.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PCTune.Core\PCTune.Core.csproj" />

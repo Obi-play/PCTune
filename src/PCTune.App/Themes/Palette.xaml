@@ -1,0 +1,136 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!--
+        Sistema de diseño de PC Tune: colores, degradados, tipografía, espaciados, radios y sombras.
+        Todo lo visual sale de aquí: las páginas no usan colores sueltos.
+    -->
+
+    <!-- Superficies -->
+    <Color x:Key="BgColor">#090B12</Color>
+    <Color x:Key="Bg2Color">#10131D</Color>
+    <Color x:Key="PanelColor">#171B27</Color>
+    <Color x:Key="PanelRaisedColor">#1D2230</Color>
+    <Color x:Key="BorderColor">#2A3040</Color>
+
+    <!-- Marca -->
+    <Color x:Key="PurpleColor">#8B5CF6</Color>
+    <Color x:Key="PurpleGlowColor">#A855F7</Color>
+    <Color x:Key="BlueColor">#3B82F6</Color>
+    <Color x:Key="CyanColor">#06D6F0</Color>
+
+    <!-- Estado (reservados: siempre con icono y texto) -->
+    <Color x:Key="GoodColor">#22C55E</Color>
+    <Color x:Key="WarnColor">#F59E0B</Color>
+    <Color x:Key="BadColor">#EF4444</Color>
+
+    <!-- Texto -->
+    <Color x:Key="TextColor">#F4F6FC</Color>
+    <Color x:Key="Text2Color">#A1A8B8</Color>
+    <Color x:Key="Text3Color">#626B7C</Color>
+
+    <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}" />
+    <SolidColorBrush x:Key="Bg2Brush" Color="{StaticResource Bg2Color}" />
+    <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
+    <SolidColorBrush x:Key="PanelRaisedBrush" Color="{StaticResource PanelRaisedColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="BorderSoftBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="PressedBrush" Color="#17FFFFFF" />
+
+    <SolidColorBrush x:Key="PurpleBrush" Color="{StaticResource PurpleColor}" />
+    <SolidColorBrush x:Key="PurpleGlowBrush" Color="{StaticResource PurpleGlowColor}" />
+    <SolidColorBrush x:Key="BlueBrush" Color="{StaticResource BlueColor}" />
+    <SolidColorBrush x:Key="CyanBrush" Color="{StaticResource CyanColor}" />
+    <SolidColorBrush x:Key="PurpleSoftBrush" Color="#268B5CF6" />
+    <SolidColorBrush x:Key="CyanSoftBrush" Color="#1F06D6F0" />
+    <SolidColorBrush x:Key="BlueSoftBrush" Color="#263B82F6" />
+
+    <SolidColorBrush x:Key="GoodBrush" Color="{StaticResource GoodColor}" />
+    <SolidColorBrush x:Key="WarnBrush" Color="{StaticResource WarnColor}" />
+    <SolidColorBrush x:Key="BadBrush" Color="{StaticResource BadColor}" />
+    <SolidColorBrush x:Key="GoodSoftBrush" Color="#2622C55E" />
+    <SolidColorBrush x:Key="WarnSoftBrush" Color="#26F59E0B" />
+    <SolidColorBrush x:Key="BadSoftBrush" Color="#26EF4444" />
+    <SolidColorBrush x:Key="NeutralSoftBrush" Color="#26A1A8B8" />
+
+    <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="Text2Brush" Color="{StaticResource Text2Color}" />
+    <SolidColorBrush x:Key="Text3Brush" Color="{StaticResource Text3Color}" />
+
+    <!-- Degradados (solo en elementos destacados) -->
+    <LinearGradientBrush x:Key="BrandGradient" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#8B5CF6" Offset="0" />
+        <GradientStop Color="#3B82F6" Offset="0.6" />
+        <GradientStop Color="#06D6F0" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandGradientVertical" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#A855F7" Offset="0" />
+        <GradientStop Color="#06D6F0" Offset="1" />
+    </LinearGradientBrush>
+    <!-- Botón principal: morado → azul (texto blanco con contraste ≥ 4,5:1 en todo el degradado) -->
+    <LinearGradientBrush x:Key="PrimaryGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7C3AED" Offset="0" />
+        <GradientStop Color="#4F46E5" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PrimaryGradientHover" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#8B5CF6" Offset="0" />
+        <GradientStop Color="#5B5BF0" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SelectedNavGradient" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#338B5CF6" Offset="0" />
+        <GradientStop Color="#0806D6F0" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardGradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1B2030" Offset="0" />
+        <GradientStop Color="#161A25" Offset="1" />
+    </LinearGradientBrush>
+    <!-- Iluminación ambiental del fondo (estática: no consume CPU) -->
+    <RadialGradientBrush x:Key="AmbientPurple" Center="0.1,0" GradientOrigin="0.1,0" RadiusX="0.7" RadiusY="0.9">
+        <GradientStop Color="#2A8B5CF6" Offset="0" />
+        <GradientStop Color="#008B5CF6" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AmbientCyan" Center="1,1" GradientOrigin="1,1" RadiusX="0.65" RadiusY="0.8">
+        <GradientStop Color="#1C06D6F0" Offset="0" />
+        <GradientStop Color="#0006D6F0" Offset="1" />
+    </RadialGradientBrush>
+
+    <!-- Tipografía -->
+    <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <sys:Double x:Key="FontTitle">28</sys:Double>
+    <sys:Double x:Key="FontSection">17</sys:Double>
+    <sys:Double x:Key="FontBody">14</sys:Double>
+    <sys:Double x:Key="FontSmall">12.5</sys:Double>
+    <sys:Double x:Key="FontCaption">11</sys:Double>
+    <sys:Double x:Key="FontStat">30</sys:Double>
+
+    <!-- Radios -->
+    <CornerRadius x:Key="RadiusCard">14</CornerRadius>
+    <CornerRadius x:Key="RadiusControl">8</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+
+    <!-- Espaciados -->
+    <Thickness x:Key="PagePadding">32,8,32,28</Thickness>
+    <Thickness x:Key="CardPadding">18,16</Thickness>
+    <Thickness x:Key="CardGap">0,0,14,14</Thickness>
+
+    <!-- Sombras (con moderación: cuestan GPU) -->
+    <DropShadowEffect x:Key="GlowPurple" Color="#8B5CF6" BlurRadius="22" ShadowDepth="0" Opacity="0.45" />
+    <DropShadowEffect x:Key="GlowCyan" Color="#06D6F0" BlurRadius="18" ShadowDepth="0" Opacity="0.35" />
+    <DropShadowEffect x:Key="CardShadow" Color="#000000" BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.35" />
+
+    <!-- Duraciones de animación -->
+    <Duration x:Key="FastDuration">0:0:0.15</Duration>
+    <Duration x:Key="NormalDuration">0:0:0.25</Duration>
+
+    <!-- Colores de acento del tema Fluent (casillas, listas, barras): los de la marca, no los de Windows -->
+    <Color x:Key="SystemAccentColor">#8B5CF6</Color>
+    <Color x:Key="SystemAccentColorLight1">#9D74F7</Color>
+    <Color x:Key="SystemAccentColorLight2">#B595F9</Color>
+    <Color x:Key="SystemAccentColorLight3">#CDB7FB</Color>
+    <Color x:Key="SystemAccentColorDark1">#7C3AED</Color>
+    <Color x:Key="SystemAccentColorDark2">#6D28D9</Color>
+    <Color x:Key="SystemAccentColorDark3">#5B21B6</Color>
+</ResourceDictionary>

@@ -35,7 +35,46 @@ public sealed record GuidedRow(string Title, string Detail, string? Warning, ICo
 
 public sealed record CheckRow(string Icon, string Title, string Detail);
 
-public sealed record HistoryRow(string Title, string When, string Details, string State, ICommand? UndoCommand);
+public sealed record HistoryRow(string Title, string When, string Details, string State, ICommand? UndoCommand, string Tone = "neutral");
+
+/// <summary>Perfil destacado (tarjeta grande): estado real calculado con el planificador, sin prometer resultados.</summary>
+public sealed class FeaturedProfile(ProfileDefinition profile, string icon, string tone, string blurb) : INotifyPropertyChanged
+{
+    public ProfileDefinition Profile => profile;
+    public string Name => profile.Name;
+    /// <summary>Glifo de Segoe Fluent Icons, o "fan" para el ventilador vectorial.</summary>
+    public string Icon => icon;
+    public bool IsFan => icon == "fan";
+    public string Tone => tone;
+    public string Blurb => blurb;
+    public string StateText { get; private set; } = "Leyendo el estado…";
+    public string StateTone { get; private set; } = "neutral";
+    public string CountText { get; private set; } = "";
+    public bool IsActive { get; private set; }
+    public IReadOnlyList<string> Changes { get; private set; } = [];
+    public ICommand? ApplyCommand { get; set; }
+    public ICommand? DetailsCommand { get; set; }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    internal void Update(ProfilePlan plan)
+    {
+        var required = plan.Windows.Where(w => !w.Optional).ToList();
+        var applied = required.Count(w => w.AlreadyApplied);
+        var unavailable = plan.Windows.Count(w => w.Unavailable is not null);
+        IsActive = required.Count > 0 && applied == required.Count;
+        (StateText, StateTone) = IsActive ? ("Activo: Windows ya cumple este perfil", "good")
+            : applied > 0 ? ($"Parcial: {applied} de {required.Count} ajustes ya aplicados", "info")
+            : ("No aplicado", "neutral");
+        if (unavailable > 0) StateText += $" · {unavailable} no disponible(s) en este equipo";
+        CountText = $"{plan.Windows.Count} optimización(es) de Windows · {plan.Bios.Count} ajuste(s) de BIOS guiados";
+        Changes = plan.Windows.Select(w =>
+            w.Unavailable is not null ? $"{w.Name}: no disponible" :
+            w.AlreadyApplied ? $"{w.Name}: {w.CurrentText} (ya aplicado)" :
+            $"{w.Name}: {w.CurrentText} → {w.TargetText}" + (w.Optional ? " (opcional)" : "") + (w.RequiresReboot ? " · requiere reinicio" : "")).ToList();
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    }
+}
 
 /// <summary>Perfiles: vista previa de cambios, aplicar con confirmación y deshacer desde el historial.</summary>
 public sealed class ProfilesViewModel : INotifyPropertyChanged
@@ -55,8 +94,55 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
         BiosPdfCommand = new RelayCommand(BiosPdfAsync, () => !IsBusy && _selected is not null);
         RebootToFirmwareCommand = new RelayCommand(RebootToFirmwareAsync, () => !IsBusy);
         Profiles = _catalog.Profiles;
+        SelectCommand = new ParamCommand(p => { if (p is ProfileDefinition d) Selected = d; });
+        foreach (var (id, icon, tone, blurb) in new[]
+        {
+            ("gaming-competitivo", "\uE7FC", "accent", "Orientado a juegos: modo de juego, plan de energía y programación de GPU."),
+            ("maximo-rendimiento", "\uE945", "cyan", "Prioriza la potencia del equipo a cambio de más consumo y algo más de ruido."),
+            ("equilibrado", "\uEC49", "info", "Uso diario: rendimiento cuando hace falta y bajo consumo en reposo."),
+            ("silencioso", "fan", "good", "Menos ruido y menos consumo, aceptando algo menos de rendimiento."),
+        })
+        {
+            if (Profiles.FirstOrDefault(p => p.Id == id) is not { } def) continue;
+            var card = new FeaturedProfile(def, icon, tone, blurb);
+            card.ApplyCommand = new RelayCommand(() => ApplyProfileAsync(def), () => !IsBusy);
+            card.DetailsCommand = new RelayCommand(() => { Selected = def; return Task.CompletedTask; });
+            Featured.Add(card);
+        }
+        OtherProfiles = Profiles.Where(p => Featured.All(f => f.Profile != p)).ToList();
+        CreateRestorePoint = Services.AppSettings.Current.RestorePointByDefault;
         RefreshHistory();
-        Selected = Profiles.FirstOrDefault();
+        Selected = Featured.FirstOrDefault()?.Profile ?? Profiles.FirstOrDefault();
+    }
+
+    public ObservableCollection<FeaturedProfile> Featured { get; } = [];
+    public IReadOnlyList<ProfileDefinition> OtherProfiles { get; }
+    public ICommand SelectCommand { get; }
+
+    /// <summary>Se ha aplicado o deshecho algo (las optimizaciones vuelven a leer el estado).</summary>
+    public event Action? HistoryChanged;
+
+    /// <summary>Botón «Aplicar» de una tarjeta: elige el perfil, lee el estado y pide confirmación.</summary>
+    private async Task ApplyProfileAsync(ProfileDefinition profile)
+    {
+        Selected = profile;
+        await BuildPlanAsync();
+        if (!WindowsItems.Any(i => i.IsSelected))
+        {
+            MessageBox.Show(WindowsItems.All(i => i.Item.AlreadyApplied || i.Item.Optional)
+                    ? $"Windows ya cumple los cambios del perfil «{profile.Name}»."
+                    : "No hay cambios marcados. Revisa la lista de cambios del perfil más abajo.",
+                "Aplicar perfil", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        await ApplyAsync();
+    }
+
+    private async Task RefreshFeaturedAsync()
+    {
+        var hw = _hardware();
+        var plans = await Task.Run(() => Featured.Select(f => (f, plan: ProfilePlanner.Build(f.Profile, _catalog, hw))).ToList());
+        foreach (var (f, plan) in plans) f.Update(plan);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -87,8 +173,12 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>Recalcula la vista previa (p. ej. cuando termina el escaneo de hardware).</summary>
-    public Task RefreshAsync() => BuildPlanAsync();
+    /// <summary>Recalcula la vista previa y el estado de los perfiles destacados (p. ej. cuando termina el escaneo).</summary>
+    public async Task RefreshAsync()
+    {
+        await BuildPlanAsync();
+        await RefreshFeaturedAsync();
+    }
 
     private async Task BuildPlanAsync()
     {
@@ -105,7 +195,9 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
             g.Link is { } link ? new RelayCommand(() => { Open(link); return Task.CompletedTask; }) : null)));
         Status = plan.Windows.All(w => w.AlreadyApplied)
             ? "Este equipo ya cumple los cambios de Windows del perfil."
-            : "Revisa los cambios marcados y pulsa «Aplicar». Antes se creará un punto de restauración.";
+            : CreateRestorePoint
+                ? "Revisa los cambios marcados y pulsa «Aplicar». Antes se creará un punto de restauración."
+                : "Revisa los cambios marcados y pulsa «Aplicar».";
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -140,7 +232,7 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
         {
             IsBusy = false;
             RefreshHistory();
-            await BuildPlanAsync();
+            await RefreshAsync();
         }
     }
 
@@ -166,7 +258,7 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
         {
             IsBusy = false;
             RefreshHistory();
-            await BuildPlanAsync();
+            await RefreshAsync();
         }
     }
 
@@ -175,7 +267,7 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
     /// Sí = seguir sin él (los cambios se registran igual y se pueden deshacer), No = abrir Protección del sistema
     /// para activarla él mismo (PCTune no cambia esa configuración), Cancelar = no hacer nada.
     /// </summary>
-    private static bool AskContinueWithoutRestorePoint(string message)
+    internal static bool AskContinueWithoutRestorePoint(string message)
     {
         var ask = message +
                   "\n\n¿Continuar SIN punto de restauración? Los cambios quedan registrados igualmente y puedes deshacerlos desde PCTune." +
@@ -288,10 +380,12 @@ public sealed class ProfilesViewModel : INotifyPropertyChanged
             var state = (tx.IsUndo ? "Deshacer" : tx.FullyReverted ? "Deshecho" : "Aplicado") +
                         (tx.HadRestorePoint ? " · con punto de restauración" : " · sin punto de restauración");
             return new HistoryRow(tx.Profile, tx.Time.LocalDateTime.ToString("g", CultureInfo.CurrentCulture), details, state,
-                tx.CanUndo ? new RelayCommand(() => UndoAsync(tx), () => !IsBusy) : null);
+                tx.CanUndo ? new RelayCommand(() => UndoAsync(tx), () => !IsBusy) : null,
+                tx.IsUndo ? "info" : tx.FullyReverted ? "neutral" : "accent");
         });
         Reset(History, rows);
         LastUndoable = history.FirstOrDefault(t => t.CanUndo) is { } last ? $"{last.Profile} ({last.Time.LocalDateTime:g})" : null;
+        HistoryChanged?.Invoke();
     }
 
     private string? _lastUndoable;

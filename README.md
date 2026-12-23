@@ -12,6 +12,10 @@ Aplicación para Windows 10 y 11 que escanea el hardware del PC, comprueba drive
 - Los drivers se descargan solo de fuentes oficiales y se verifica su firma. Los firmwares de disco y BIOS no se instalan: se enlaza a la herramienta del fabricante.
 - Sin overclock ni subidas de voltaje.
 
+## Interfaz
+
+Tema oscuro con iluminación ambiental morada y cian, barra lateral agrupada (General, Optimización, Sistema), pantalla de carga con el progreso real del arranque y una tarjeta por optimización con su estado real leído de Windows. Detalles en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#interfaz).
+
 ## Funciones
 
 | # | Función | Estado |

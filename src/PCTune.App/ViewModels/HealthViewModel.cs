@@ -10,13 +10,13 @@ using PCTune.Core.Reporting;
 namespace PCTune.App.ViewModels;
 
 public sealed record DiskHealthRow(string Name, string Type, string Status, string Wear, string Spare, string Hours,
-    string Temperature, string Reallocated, string Pending, string Errors, string Crc, string Written);
+    string Temperature, string Reallocated, string Pending, string Errors, string Crc, string Written, string Tone = "neutral");
 
 public sealed record BatteryRow(string Name, string Capacity, string Health, string Cycles);
 
 public sealed record EventRow(string Icon, string Title, string Count, string Last, string Sample, string Recommendation);
 
-public sealed record HealthFindingItem(string Icon, string Subject, string Title, string Detail, string Recommendation);
+public sealed record HealthFindingItem(string Icon, string Subject, string Title, string Detail, string Recommendation, string Tone = "info");
 
 public sealed class HealthViewModel : INotifyPropertyChanged
 {
@@ -78,7 +78,10 @@ public sealed class HealthViewModel : INotifyPropertyChanged
             V(d.Pending),
             V<ulong>(d.Uncorrectable is null && d.MediaErrors is null ? null : (d.Uncorrectable ?? 0) + (d.MediaErrors ?? 0)),
             V(d.CrcErrors),
-            d.TerabytesWrittenTimes100 is { } tb ? $"{tb / 100.0:0.00} TB" : "—")));
+            d.TerabytesWrittenTimes100 is { } tb ? $"{tb / 100.0:0.00} TB" : "—",
+            d.PredictFailure == true || d.WindowsHealth == DiskHealth.Unhealthy ? "bad"
+                : d.WindowsHealth == DiskHealth.Warning || d.Reallocated > 0 || d.Pending > 0 ? "warn"
+                : d.WindowsHealth == DiskHealth.Healthy ? "good" : "neutral")));
 
         Reset(Batteries, r.Batteries.Select(b => new BatteryRow(
             b.Name,
@@ -89,11 +92,31 @@ public sealed class HealthViewModel : INotifyPropertyChanged
         Reset(Events, r.Events.Select(e => new EventRow(Icon(e.Severity), e.Title, e.Count.ToString(CultureInfo.CurrentCulture),
             e.Last.ToString("g", CultureInfo.CurrentCulture), e.Sample, e.Recommendation)));
 
-        Reset(Findings, r.Findings.Select(f => new HealthFindingItem(Icon(f.Severity), f.Subject, f.Title, f.Detail, f.Recommendation)));
+        Reset(Findings, r.Findings.Select(f => new HealthFindingItem(Icon(f.Severity), f.Subject, f.Title, f.Detail, f.Recommendation, Tone(f.Severity))));
         Reset(Issues, r.Issues);
-        var warnings = r.Findings.Count(f => f.Severity >= FindingSeverity.Warning);
+        WarningCount = r.Findings.Count(f => f.Severity == FindingSeverity.Warning);
+        CriticalCount = r.Findings.Count(f => f.Severity == FindingSeverity.Critical);
+        EventCount = r.Events.Sum(e => e.Count);
+        var warnings = WarningCount + CriticalCount;
         Summary = warnings == 0 ? "Sin problemas" : $"{warnings} aviso(s)";
+        Scanned = true;
     }
+
+    private int _warningCount, _criticalCount, _eventCount;
+    private bool _scanned;
+    /// <summary>Hallazgos de salud por gravedad (tarjeta de Inicio y resumen de Salud).</summary>
+    public int WarningCount { get => _warningCount; private set => Set(ref _warningCount, value); }
+    public int CriticalCount { get => _criticalCount; private set => Set(ref _criticalCount, value); }
+    /// <summary>Errores registrados por Windows en el visor de eventos (30 días).</summary>
+    public int EventCount { get => _eventCount; private set => Set(ref _eventCount, value); }
+    public bool Scanned { get => _scanned; private set => Set(ref _scanned, value); }
+
+    internal static string Tone(FindingSeverity s) => s switch
+    {
+        FindingSeverity.Critical => "bad",
+        FindingSeverity.Warning => "warn",
+        _ => "info",
+    };
 
     private static string Icon(FindingSeverity s) => s switch
     {

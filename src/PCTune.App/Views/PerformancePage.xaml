@@ -1,0 +1,127 @@
+<UserControl x:Class="PCTune.App.Views.PerformancePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:PCTune.App.Controls"
+             xmlns:ui="clr-namespace:PCTune.App.Services">
+    <UserControl.Resources>
+        <!-- Colores de serie validados (daltonismo y contraste) sobre las tarjetas: CPU, GPU, RAM -->
+        <SolidColorBrush x:Key="Series0" Color="#338CED" />
+        <SolidColorBrush x:Key="Series1" Color="#E76624" />
+        <SolidColorBrush x:Key="Series2" Color="#00A888" />
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{StaticResource PagePadding}">
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Rendimiento" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="Uso del equipo en tiempo real, leído de los contadores de Windows y de los sensores. Una lectura por segundo." Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" Width="200" VerticalAlignment="Center" ItemsSource="{Binding UsageWindows}" SelectedItem="{Binding UsageWindow}" />
+            </Grid>
+
+            <!-- Valores actuales -->
+            <UniformGrid Columns="4" ui:Responsive.MinItemWidth="230" ui:Responsive.Even="True">
+                <Border Style="{StaticResource CardHover}" Margin="{StaticResource CardGap}" ui:Motion.Appear="True">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <controls:RingGauge Width="68" Height="68" Value="{Binding CpuUsage}" Brush="{StaticResource Series0}" />
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Overline}"><Run Text="●" Foreground="{StaticResource Series0}" /> <Run Text="CPU" /></TextBlock>
+                            <TextBlock Text="{Binding CpuMHzText}" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,0" />
+                            <TextBlock Text="Frecuencia efectiva" Style="{StaticResource Caption}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource CardHover}" Margin="{StaticResource CardGap}" ui:Motion.Appear="True" ui:Motion.Delay="50">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <controls:RingGauge Width="68" Height="68" Value="{Binding GpuUsage}" Brush="{StaticResource Series1}" />
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Overline}"><Run Text="●" Foreground="{StaticResource Series1}" /> <Run Text="GPU" /></TextBlock>
+                            <TextBlock Text="{Binding GpuTemp}" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding GpuUsageSource}" Style="{StaticResource Caption}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource CardHover}" Margin="{StaticResource CardGap}" ui:Motion.Appear="True" ui:Motion.Delay="100">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <controls:RingGauge Width="68" Height="68" Value="{Binding RamPercent}" Brush="{StaticResource Series2}" />
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Overline}"><Run Text="●" Foreground="{StaticResource Series2}" /> <Run Text="RAM" /></TextBlock>
+                            <TextBlock Text="{Binding RamUsedText}" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding RamTotalText, StringFormat='en uso de {0}'}" Style="{StaticResource Caption}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource CardHover}" Margin="{StaticResource CardGap}" ui:Motion.Appear="True" ui:Motion.Delay="150">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="TEMPERATURAS" Style="{StaticResource Overline}" />
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding CpuTemp}" Style="{StaticResource ToneValue}" Tag="{Binding CpuTempTone}" FontSize="22" />
+                                <TextBlock Style="{StaticResource Caption}"><Run Text="CPU ·" /> <Run Text="{Binding CpuTempState, Mode=OneWay}" /></TextBlock>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding GpuTemp}" Style="{StaticResource ToneValue}" Tag="{Binding GpuTempTone}" FontSize="22" />
+                                <TextBlock Style="{StaticResource Caption}"><Run Text="GPU ·" /> <Run Text="{Binding GpuTempState, Mode=OneWay}" /></TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Gráfica de uso -->
+            <Border Style="{StaticResource Card}" Margin="0,0,14,14">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Margin="0,0,14,0"><Run Text="●" Foreground="{StaticResource Series0}" /> <Run Text="CPU" /></TextBlock>
+                            <TextBlock Margin="0,0,14,0"><Run Text="●" Foreground="{StaticResource Series1}" /> <Run Text="GPU" /></TextBlock>
+                            <TextBlock><Run Text="●" Foreground="{StaticResource Series2}" /> <Run Text="RAM" /></TextBlock>
+                        </StackPanel>
+                        <TextBlock Text="Uso (%)" Style="{StaticResource CardTitle}" />
+                    </DockPanel>
+                    <controls:LineChart Height="240" Series="{Binding UsageChart.Series}" Unit="{Binding UsageChart.Unit}"
+                                        Window="{Binding UsageChart.Window}" End="{Binding UsageChart.End}" />
+                    <TextBlock Text="Pasa el ratón por la gráfica para ver los valores de cada momento." Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- Frecuencia -->
+                <Border Style="{StaticResource Card}" Margin="0,0,14,14">
+                    <StackPanel>
+                        <TextBlock Text="Frecuencia de la CPU (MHz)" Style="{StaticResource CardTitle}" Margin="0,0,0,10" />
+                        <controls:LineChart Height="220" Series="{Binding FrequencyChart.Series}" Unit="{Binding FrequencyChart.Unit}"
+                                            Window="{Binding FrequencyChart.Window}" End="{Binding FrequencyChart.End}" />
+                        <TextBlock Text="{Binding FrequencyChart.Note}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <!-- Procesos -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,0,14,14">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Procesos con más uso de CPU" Style="{StaticResource CardTitle}" />
+                        <TextBlock DockPanel.Dock="Top" Text="Agrupados por nombre. Se actualiza cada 2 s mientras esta página está abierta." Style="{StaticResource Caption}" Margin="0,2,0,8" />
+                        <DataGrid ItemsSource="{Binding Processes}" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="220" HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Proceso" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="CPU" Binding="{Binding Cpu}" Width="72" />
+                                <DataGridTextColumn Header="Memoria" Binding="{Binding Memory}" Width="96" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

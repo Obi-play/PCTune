@@ -18,7 +18,10 @@ public sealed record DurationOption(string Label, TimeSpan Span)
 public sealed record StressTestRow(string Name, string Kind, string Status, string Signature, string Notes,
     ICommand? RunCommand, ICommand? LocateCommand, ICommand? HomepageCommand);
 
-public sealed record StressResultRow(string Icon, string Title, string When, string Outcome, string Summary, string Details);
+public sealed record StressResultRow(string Icon, string Title, string When, string Outcome, string Summary, string Details, string Tone = "neutral");
+
+/// <summary>Grupo de pruebas de un componente (CPU, GPU, RAM, almacenamiento).</summary>
+public sealed record StressCategory(string Icon, string Title, string Description, IReadOnlyList<StressTestRow> Tests);
 
 public sealed record ComparisonRow(string Score, string Before, string After, string Delta);
 
@@ -60,12 +63,21 @@ public sealed class StressViewModel : INotifyPropertyChanged
     public ICommand CancelCommand { get; }
     public ICommand BenchmarkCommand { get; }
     public ObservableCollection<StressTestRow> Tests { get; } = [];
+    public ObservableCollection<StressCategory> Categories { get; } = [];
+
+    private double _progress;
+    private string _running = "", _elapsedText = "", _liveTemps = "";
+    /// <summary>Progreso real de la prueba en curso: tiempo transcurrido / duración planificada.</summary>
+    public double ProgressValue { get => _progress; private set => Set(ref _progress, value); }
+    public string Running { get => _running; private set => Set(ref _running, value); }
+    public string ElapsedText { get => _elapsedText; private set => Set(ref _elapsedText, value); }
+    public string LiveTemps { get => _liveTemps; private set => Set(ref _liveTemps, value); }
     public ObservableCollection<StressResultRow> Results { get; } = [];
     public ObservableCollection<ComparisonRow> Comparison { get; } = [];
     public string Cutoffs => $"Corte automático: CPU {_catalog.Cutoffs.Cpu:0} °C · GPU {_catalog.Cutoffs.Gpu:0} °C (punto caliente/memoria {_catalog.Cutoffs.GpuHotspot:0} °C) · discos {_catalog.Cutoffs.Storage:0} °C";
 
     public string Status { get => _status; private set => Set(ref _status, value); }
-    public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) CommandManager.InvalidateRequerySuggested(); } }
+    public bool IsBusy { get => _isBusy; private set { if (Set(ref _isBusy, value)) { CommandManager.InvalidateRequerySuggested(); ProgressValue = 0; ElapsedText = value ? "Preparando…" : ""; LiveTemps = ""; Running = value ? "Preparando la prueba" : ""; } } }
 
     private void RefreshTests()
     {
@@ -86,6 +98,13 @@ public sealed class StressViewModel : INotifyPropertyChanged
                 new RelayCommand(() => { Open(tool.Homepage); return Task.CompletedTask; })));
         }
         Reset(Tests, rows);
+        Reset(Categories,
+        [
+            new("\uE950", "Procesador", "Estabilidad de la CPU con cálculo verificado. Si falla, revisa los ajustes de BIOS (XMP/EXPO, límites de potencia).", rows.Where(r => r.Kind == "CPU").ToList()),
+            new("\uE7F4", "Tarjeta gráfica", "Carga extrema de la GPU vigilando temperatura y punto caliente.", rows.Where(r => r.Kind == "GPU").ToList()),
+            new("\uE964", "Memoria RAM", "Detecta errores de memoria (habituales tras activar XMP/EXPO).", rows.Where(r => r.Kind == "RAM").ToList()),
+            new("\uEDA2", "Almacenamiento", "Velocidad y estabilidad de los discos. Para la salud SMART, ve a Salud.", rows.Where(r => r.Kind == "Disco").ToList()),
+        ]);
     }
 
     private void Locate(StressTool tool)
@@ -208,8 +227,14 @@ public sealed class StressViewModel : INotifyPropertyChanged
     }
 
     private IProgress<StressProgress> Progress() => new Progress<StressProgress>(p =>
+    {
         Status = $"{p.Status}: {Format(p.Elapsed)} de {Format(p.Planned)}" +
-                 (p.CpuTemp is { } c ? $" · CPU {c:0} °C" : "") + (p.GpuTemp is { } g ? $" · GPU {g:0} °C" : "") + "  (Cancelar para detener)");
+                 (p.CpuTemp is { } c ? $" · CPU {c:0} °C" : "") + (p.GpuTemp is { } g ? $" · GPU {g:0} °C" : "") + "  (Cancelar para detener)";
+        Running = p.Status;
+        ProgressValue = p.Planned > TimeSpan.Zero ? Math.Clamp(p.Elapsed / p.Planned * 100, 0, 100) : 0;
+        ElapsedText = $"{Format(p.Elapsed)} de {Format(p.Planned)}";
+        LiveTemps = string.Join(" · ", new[] { p.CpuTemp is { } t1 ? $"CPU {t1:0} °C" : null, p.GpuTemp is { } t2 ? $"GPU {t2:0} °C" : null }.OfType<string>());
+    });
 
     private void RefreshResults()
     {
@@ -220,7 +245,14 @@ public sealed class StressViewModel : INotifyPropertyChanged
             r.Start.LocalDateTime.ToString("g", CultureInfo.CurrentCulture),
             OutcomeText(r.Outcome),
             r.Summary,
-            Details(r))));
+            Details(r),
+            r.Outcome switch
+            {
+                StressOutcome.Stable => "good",
+                StressOutcome.Unstable or StressOutcome.Error => "bad",
+                StressOutcome.StoppedByTemperature or StressOutcome.Inconclusive => "warn",
+                _ => "neutral",
+            })));
 
         var before = all.FirstOrDefault(r => r.IsBenchmark && r.Label == "antes");
         var after = all.FirstOrDefault(r => r.IsBenchmark && r.Label == "después");

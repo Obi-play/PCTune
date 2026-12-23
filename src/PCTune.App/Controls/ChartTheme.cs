@@ -1,5 +1,4 @@
 using System.Windows.Media;
-using Microsoft.Win32;
 
 namespace PCTune.App.Controls;
 
@@ -17,8 +16,8 @@ public sealed class ChartTheme
     public required Brush Axis { get; init; }
     public required Brush Border { get; init; }
     public required Brush[] Series { get; init; }
-    public Brush Warning { get; } = Freeze("#fbb315");
-    public Brush Critical { get; } = Freeze("#dc3c3d");
+    public Brush Warning { get; } = Freeze("#F59E0B");
+    public Brush Critical { get; } = Freeze("#EF4444");
 
     public static readonly ChartTheme Light = new()
     {
@@ -33,27 +32,21 @@ public sealed class ChartTheme
 
     public static readonly ChartTheme Dark = new()
     {
-        Surface = Freeze("#191919"),
-        Ink = Freeze("#efefef"),
-        InkSecondary = Freeze("#9c9c9c"),
-        Grid = Freeze("#303030"),
-        Axis = Freeze("#474747"),
-        Border = Freeze("#1AFFFFFF"),
+        // Superficie de las tarjetas de PC Tune; series validadas (daltonismo y contraste) sobre #171B27.
+        Surface = Freeze("#181C28"),
+        Ink = Freeze("#F4F6FC"),
+        InkSecondary = Freeze("#A1A8B8"),
+        Grid = Freeze("#232838"),
+        Axis = Freeze("#3A4256"),
+        Border = Freeze("#2A3040"),
         Series = [Freeze("#338ced"), Freeze("#e76624"), Freeze("#00a888"), Freeze("#d28e05")],
     };
 
     /// <summary>Máximo de series por gráfica: las demás se consultan en la tabla.</summary>
     public const int MaxSeries = 4;
 
-    /// <summary>Tema de Windows para apps (la app usa ThemeMode="System").</summary>
-    public static ChartTheme Current
-    {
-        get
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("AppsUseLightTheme") is 0 ? Dark : Light;
-        }
-    }
+    /// <summary>PC Tune usa siempre su tema oscuro (el claro se conserva para exportar o imprimir).</summary>
+    public static ChartTheme Current => Dark;
 
     private static Brush Freeze(string hex)
     {

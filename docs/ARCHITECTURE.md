@@ -2,9 +2,20 @@
 
 ## Interfaz
 
-- Navegación lateral con 8 secciones: Inicio, Hardware, Rendimiento, Temperaturas, Pruebas, Salud, Conexiones y Drivers y periféricos. Cada página tiene título y descripción.
-- Inicio: tarjetas de estado (temperatura de CPU y GPU, salud, hallazgos), resumen del equipo, qué revisar y accesos rápidos.
-- Estilos en `App.xaml`: acento violeta `#6E56CF` (texto blanco con contraste 5,4:1), tarjetas y superficies semitransparentes que funcionan en modo claro y oscuro (tema Fluent, `ThemeMode="System"`), botón principal para la acción destacada de cada página.
+Tema oscuro propio con iluminación ambiental morada y cian. Todo lo visual está centralizado:
+
+- `Themes/Palette.xaml`: colores (fondo `#090B12`, paneles `#171B27`, morado `#8B5CF6`, cian `#06D6F0`, estados verde/ámbar/rojo), degradados, tipografía, radios, espaciados, sombras y el acento de los controles Fluent.
+- `Themes/Controls.xaml`: tema Fluent oscuro de WPF como base y encima los estilos de PC Tune (botón principal, secundario y fantasma, tarjetas, insignias de estado, interruptores, pestañas tipo píldora, barra lateral, barras de medida, tablas).
+- `App.xaml`: conversores y plantillas compartidas (grupos de datos, cambios de un plan, historial con «Deshacer»).
+- `Views/`: una vista (UserControl) por apartado. La lógica sigue en los ViewModels y en `PCTune.Core`.
+- `Services/`: ajustes de la interfaz (`ajustes.json`), animaciones moderadas (`Motion`: se desactivan si el usuario o Windows reducen las animaciones), rejillas adaptables al ancho (`Responsive`) y lecturas de uso con los contadores de Windows (`SystemMetrics`, PDH; sin dependencias nuevas).
+- Ventana con barra de título propia (`WindowChrome`: conserva arrastrar, Snap y redimensionar), esquinas redondeadas y marco oscuro en Windows 11.
+- Barra lateral con 11 apartados en tres grupos: General (Inicio, Hardware, Rendimiento, Temperaturas), Optimización (Perfiles, Optimizaciones, Pruebas) y Sistema (Salud, Conexiones, Drivers y periféricos, Configuración).
+- Pantalla de carga: la barra avanza por pasos reales de la inicialización (ajustes, interfaz, sensores, análisis); no simula porcentajes.
+- Optimizaciones: cada tarjeta separa el estado detectado en Windows (se lee al abrir el apartado) del cambio solicitado con el interruptor. Estados: activado, desactivado, cambio pendiente, pendiente de reinicio (cambio registrado después del último arranque), error y no disponible.
+- Temperaturas: Normal, Elevada (a 10-15 °C del aviso) y Alta (desde el aviso), con el umbral de cada sensor según `data/alerts.json`.
+- Logotipo: la P con velocímetro del concepto de marca (`docs/logo-concepto.webp`), recortada con su transparencia en `Assets/logo.png` y `Assets/pctune.ico`.
+- Las gráficas mantienen la paleta categórica validada para daltonismo sobre la superficie de las tarjetas.
 
 ## Por qué WPF
 

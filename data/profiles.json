@@ -71,7 +71,7 @@
     {
       "id": "gaming-competitivo",
       "name": "Gaming competitivo",
-      "description": "Máximos fps y mínima latencia en juegos como Valorant, CS2 o Fortnite.",
+      "description": "Juegos competitivos (Valorant, CS2, Fortnite): prioriza la respuesta del sistema y de la GPU.",
       "windows": [
         { "tweak": "PowerPlan", "target": "high" },
         { "tweak": "GameMode", "target": "on" },
@@ -107,6 +107,33 @@
       "bios": [ "xmp", "rebar", "above4g", "csm-off", "cpu-power-default", "intel-defaults", "amd-cppc", "fan-curve" ],
       "checks": [ "obs-installed", "ram-modules", "rebar-support", "stress-after" ],
       "guided": [ "obs-settings" ]
+    },
+    {
+      "id": "maximo-rendimiento",
+      "name": "Máximo rendimiento",
+      "description": "Prioriza la potencia: plan de alto rendimiento, modo de juego y programación de GPU. Más consumo y algo más de ruido.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "high" },
+        { "tweak": "GameMode", "target": "on" },
+        { "tweak": "Hags", "target": "on" },
+        { "tweak": "SleepTimeoutAc", "target": "never", "optional": true, "warning": "El equipo no se suspenderá solo mientras esté enchufado." }
+      ],
+      "bios": [ "xmp", "rebar", "above4g", "csm-off", "cpu-power-default", "intel-defaults", "amd-cppc", "fan-curve" ],
+      "checks": [ "ram-modules", "rebar-support", "stress-after" ],
+      "guided": [],
+      "notes": [ "Sin overclock ni subida de voltajes. Comprueba la mejora real con el benchmark antes/después de Pruebas." ]
+    },
+    {
+      "id": "equilibrado",
+      "name": "Equilibrado",
+      "description": "Uso diario: rendimiento cuando hace falta y bajo consumo en reposo.",
+      "windows": [
+        { "tweak": "PowerPlan", "target": "balanced" },
+        { "tweak": "GameMode", "target": "on" }
+      ],
+      "bios": [ "xmp", "ahci", "fan-curve" ],
+      "checks": [ "ram-modules" ],
+      "guided": [ "startup-apps" ]
     },
     {
       "id": "edicion",

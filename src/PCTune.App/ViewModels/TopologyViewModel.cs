@@ -16,6 +16,9 @@ public sealed record SataRow(string Disk, string CrcErrors);
 
 public sealed record TopologyFindingItem(string Icon, string Device, string Title, string Cause, string Recommendation);
 
+/// <summary>Adaptador de red (solo lectura: nombre, tipo, velocidad negociada, estado y direcciones IPv4).</summary>
+public sealed record NetworkRow(string Name, string Description, string Type, string Speed, string Status, string Address, string Tone);
+
 public sealed class TopologyViewModel : INotifyPropertyChanged
 {
     private static readonly TimeSpan LoadDuration = TimeSpan.FromSeconds(30);
@@ -45,6 +48,33 @@ public sealed class TopologyViewModel : INotifyPropertyChanged
     public ObservableCollection<SataRow> Sata { get; } = [];
     public ObservableCollection<TopologyFindingItem> Findings { get; } = [];
     public ObservableCollection<ScanIssue> Issues { get; } = [];
+    public ObservableCollection<NetworkRow> Network { get; } = [];
+
+    private void ReadNetwork()
+    {
+        var rows = new List<NetworkRow>();
+        try
+        {
+            foreach (var n in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (n.NetworkInterfaceType is System.Net.NetworkInformation.NetworkInterfaceType.Loopback or System.Net.NetworkInformation.NetworkInterfaceType.Tunnel) continue;
+                var up = n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up;
+                var ipv4 = up ? string.Join(", ", n.GetIPProperties().UnicastAddresses
+                    .Where(a => a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork).Select(a => a.Address.ToString())) : "";
+                var type = n.NetworkInterfaceType switch
+                {
+                    System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211 => "Wi-Fi",
+                    System.Net.NetworkInformation.NetworkInterfaceType.Ethernet or System.Net.NetworkInformation.NetworkInterfaceType.GigabitEthernet
+                        or System.Net.NetworkInformation.NetworkInterfaceType.FastEthernetT or System.Net.NetworkInformation.NetworkInterfaceType.FastEthernetFx => "Ethernet",
+                    _ => n.NetworkInterfaceType.ToString(),
+                };
+                var speed = up && n.Speed > 0 ? n.Speed >= 1_000_000_000 ? $"{n.Speed / 1e9:0.#} Gbit/s" : $"{n.Speed / 1e6:0} Mbit/s" : "—";
+                rows.Add(new NetworkRow(n.Name, n.Description, type, speed, up ? "Conectado" : "Desconectado", ipv4.Length == 0 ? "—" : ipv4, up ? "good" : "neutral"));
+            }
+        }
+        catch (System.Net.NetworkInformation.NetworkInformationException) { }
+        Reset(Network, rows.OrderBy(r => r.Tone == "good" ? 0 : 1).ThenBy(r => r.Name));
+    }
 
     public string Status { get => _status; private set => Set(ref _status, value); }
     public string Platform { get => _platform; private set => Set(ref _platform, value); }
@@ -57,6 +87,7 @@ public sealed class TopologyViewModel : INotifyPropertyChanged
         {
             _report = await _scanner.ScanAsync(new Progress<string>(s => Status = s));
             Apply(_report);
+            ReadNetwork();
             Status = $"Escaneo a las {_report.ScannedAt:HH:mm:ss}. En reposo algunos enlaces bajan para ahorrar energía: usa «Medir bajo carga».";
         }
         catch (Exception e)

@@ -50,7 +50,7 @@ public sealed class DriversViewModel : INotifyPropertyChanged
     private string _wuStatus = "Pulsa «Buscar» para consultar Windows Update.";
     private bool _isBusy;
     private bool _showAll;
-    private bool _createRestorePoint = true;
+    private bool _createRestorePoint = Services.AppSettings.Current.RestorePointByDefault;
     private AudioOutput? _audio;
 
     public DriversViewModel(Func<HardwareReport?> hardware, Action historyChanged)

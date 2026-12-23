@@ -1,0 +1,182 @@
+<UserControl x:Class="PCTune.App.Views.TestsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PCTune.App.ViewModels"
+             xmlns:ui="clr-namespace:PCTune.App.Services">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{StaticResource PagePadding}">
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Pruebas" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="Diagnóstico de estabilidad con corte automático por temperatura. Antes de cada prueba se muestra un aviso y puedes detenerla en cualquier momento." Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Duración" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <ComboBox ItemsSource="{Binding Durations}" SelectedItem="{Binding Duration}" Width="150" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Prueba en curso -->
+            <Border Margin="0,0,14,16" Padding="20,16">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="BorderBrush" Value="#7C5CE0" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource IconTile}" Width="44" Height="44" CornerRadius="12" VerticalAlignment="Top">
+                        <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" FontSize="20" HorizontalAlignment="Center" Foreground="{StaticResource BrandGradientVertical}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,14,0">
+                        <TextBlock Style="{StaticResource Overline}" Text="ESTADO DE LA PRUEBA" />
+                        <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        <StackPanel Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisible}}" Margin="0,10,0,0">
+                            <ProgressBar Style="{StaticResource MeterBar}" Value="{Binding ProgressValue, Mode=OneWay}" Height="8" />
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0">
+                                <Run Text="{Binding ElapsedText, Mode=OneWay}" /><Run Text="   " /><Run Text="{Binding LiveTemps, Mode=OneWay}" Foreground="{StaticResource TextBrush}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Cutoffs}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Command="{Binding CancelCommand}" VerticalAlignment="Top">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" /><TextBlock Text="Detener prueba" /></StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Pruebas por componente -->
+            <ItemsControl ItemsSource="{Binding Categories}" ui:Responsive.MinItemWidth="440" ui:Responsive.MaxColumns="2">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:StressCategory}">
+                        <Border Style="{StaticResource Card}" Margin="{StaticResource CardGap}" ui:Motion.Appear="True">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource IconTile}" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" HorizontalAlignment="Center" Foreground="{StaticResource BrandGradientVertical}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" />
+                                    </StackPanel>
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Tests}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:StressTestRow}">
+                                            <Border Style="{StaticResource InsetPanel}" Margin="0,0,0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Status}" />
+                                                        <TextBlock Style="{StaticResource Caption}"><Run Text="Firma:" /> <Run Text="{Binding Signature, Mode=OneWay}" /></TextBlock>
+                                                        <TextBlock Text="{Binding Notes}" Style="{StaticResource Caption}" Foreground="{StaticResource Text3Brush}" Margin="0,2,0,0" />
+                                                    </StackPanel>
+                                                    <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="10,0,0,0" MaxWidth="230" HorizontalAlignment="Right">
+                                                        <Button Content="Web oficial" Command="{Binding HomepageCommand}" Style="{StaticResource GhostButton}" Margin="0,0,4,4"
+                                                                Visibility="{Binding HomepageCommand, Converter={StaticResource NullToCollapsed}}" />
+                                                        <Button Content="Localizar…" Command="{Binding LocateCommand}" Margin="0,0,4,4" Padding="10,5"
+                                                                Visibility="{Binding LocateCommand, Converter={StaticResource NullToCollapsed}}" />
+                                                        <Button Content="Ejecutar…" Command="{Binding RunCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,4,4" Padding="12,5"
+                                                                Visibility="{Binding RunCommand, Converter={StaticResource NullToCollapsed}}" />
+                                                    </WrapPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Estabilidad general: benchmark antes / después -->
+            <Border Style="{StaticResource Card}" Margin="0,0,14,16" Padding="20,18">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource ToneTile}" Tag="cyan" VerticalAlignment="Top">
+                            <TextBlock Text="&#xEC4A;" Style="{StaticResource Icon}" HorizontalAlignment="Center" Foreground="{StaticResource CyanBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                            <TextBlock Text="Estabilidad general y benchmark antes / después" Style="{StaticResource CardTitle}" />
+                            <TextBlock Style="{StaticResource Caption}"
+                                       Text="CPU (30 s, con cálculo verificado) y, si los eliges, disco y GPU. Ejecuta uno «Antes», aplica el perfil o los ajustes de BIOS y ejecuta otro «Después»: verás la diferencia medida." />
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel>
+                        <ComboBox ItemsSource="{Binding Labels}" SelectedItem="{Binding Label}" Width="240" Margin="0,0,14,8" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="Incluir disco (pregunta la carpeta)" IsChecked="{Binding BenchDisk}" Margin="0,0,18,8" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="Incluir GPU (FurMark, si está instalado)" IsChecked="{Binding BenchGpu}" Margin="0,0,18,8" />
+                        <Button Command="{Binding BenchmarkCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" /><TextBlock Text="Ejecutar benchmark…" /></StackPanel>
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock Text="Cuando haya un resultado «Antes» y otro «Después» aparecerá aquí la comparación." Style="{StaticResource Caption}" Margin="0,8,0,0"
+                               Visibility="{Binding Comparison.Count, Converter={StaticResource ZeroToVisible}}" />
+                    <DataGrid ItemsSource="{Binding Comparison}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,8,0,0"
+                              Visibility="{Binding Comparison.Count, Converter={StaticResource ZeroToVisible}, ConverterParameter=invert}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Puntuación" Binding="{Binding Score}" Width="2*" />
+                            <DataGridTextColumn Header="Antes" Binding="{Binding Before}" Width="*" />
+                            <DataGridTextColumn Header="Después" Binding="{Binding After}" Width="*" />
+                            <DataGridTextColumn Header="Diferencia" Binding="{Binding Delta}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Resultados -->
+            <TextBlock Text="Resultados guardados" Style="{StaticResource SectionTitle}" Margin="0,4,0,12" />
+            <TextBlock Text="Todavía no hay resultados." Style="{StaticResource Muted}" Visibility="{Binding Results.Count, Converter={StaticResource ZeroToVisible}}" />
+            <ItemsControl ItemsSource="{Binding Results}" Margin="0,0,14,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:StressResultRow}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="16,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Icon}" Style="{StaticResource ToneIcon}" Tag="{Binding Tone}" VerticalAlignment="Top" Margin="0,2,12,0" />
+                                <StackPanel Grid.Column="1">
+                                    <WrapPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,0,10,0" />
+                                        <ContentControl Style="{StaticResource Badge}" Tag="{Binding Tone}" Content="{Binding Outcome}" Margin="0,0,10,0" />
+                                        <TextBlock Text="{Binding When}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}" FontSize="13" Margin="0,4,0,0" />
+                                    <TextBlock Text="{Binding Details}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

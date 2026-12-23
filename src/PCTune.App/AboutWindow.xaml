@@ -1,0 +1,41 @@
+<Window x:Class="PCTune.App.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Información de PC Tune" Width="520" Height="520"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="Assets/pctune.ico"
+        FontFamily="{StaticResource UiFont}" Foreground="{StaticResource TextBrush}" FontSize="{StaticResource FontBody}"
+        TextOptions.TextFormattingMode="Display">
+    <Grid Margin="20">
+        <Border CornerRadius="20" Background="{StaticResource BgBrush}" Effect="{StaticResource CardShadow}" />
+        <Border CornerRadius="20" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True" MouseLeftButtonDown="Drag">
+            <Grid>
+                <Rectangle Fill="{StaticResource AmbientPurple}" RadiusX="20" RadiusY="20" />
+                <Rectangle Fill="{StaticResource AmbientCyan}" RadiusX="20" RadiusY="20" />
+                <Button Style="{StaticResource TitleBarCloseButton}" Content="&#xE8BB;" HorizontalAlignment="Right" VerticalAlignment="Top" Click="Close_Click" ToolTip="Cerrar" />
+                <StackPanel Margin="36,32,36,28">
+                    <Image Source="Assets/logo.png" Width="112" Height="112" RenderOptions.BitmapScalingMode="HighQuality" Effect="{StaticResource GlowPurple}" />
+                    <TextBlock HorizontalAlignment="Center" FontFamily="{StaticResource DisplayFont}" FontSize="30" FontWeight="Bold" Margin="0,8,0,0">
+                        <Run Text="PC" /> <Run Text="Tune" Foreground="{StaticResource BrandGradient}" />
+                    </TextBlock>
+                    <TextBlock x:Name="VersionText" HorizontalAlignment="Center" Foreground="{StaticResource Text2Brush}" Margin="0,2,0,0" />
+                    <TextBlock Text="Monitorización, diagnóstico y optimización de Windows con seguridad." HorizontalAlignment="Center" TextAlignment="Center"
+                               TextWrapping="Wrap" Foreground="{StaticResource Text2Brush}" Margin="0,14,0,16" />
+                    <Border Style="{StaticResource InsetPanel}" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,4"><Run Text="&#xE72E;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource PurpleGlowBrush}" /> <Run Text="Nunca escribe en la BIOS." /></TextBlock>
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,4"><Run Text="&#xE7A7;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource PurpleGlowBrush}" /> <Run Text="Cada cambio de Windows se confirma, se registra y se puede deshacer." /></TextBlock>
+                            <TextBlock Style="{StaticResource Caption}"><Run Text="&#xE945;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource PurpleGlowBrush}" /> <Run Text="Sin overclock ni subida de voltajes." /></TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Licencia MIT · Sensores con LibreHardwareMonitor · PDF con QuestPDF" HorizontalAlignment="Center"
+                               Style="{StaticResource Caption}" Foreground="{StaticResource Text3Brush}" Margin="0,14,0,14" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Content="Código en GitHub" Click="GitHub_Click" Margin="0,0,8,0" />
+                        <Button Content="Cerrar" Style="{StaticResource PrimaryButton}" Click="Close_Click" IsDefault="True" IsCancel="True" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

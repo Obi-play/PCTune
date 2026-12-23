@@ -186,10 +186,10 @@ public class ProfilePlannerTests
     };
 
     [Fact]
-    public void Catalog_Has12Profiles_WithValidReferences()
+    public void Catalog_Has14Profiles_WithValidReferences()
     {
         var c = Catalog();
-        Assert.Equal(12, c.Profiles.Count);
+        Assert.Equal(14, c.Profiles.Count);
         foreach (var p in c.Profiles)
         {
             Assert.All(p.Bios, b => Assert.True(c.BiosSettings.ContainsKey(b), $"{p.Id}: bios {b}"));
