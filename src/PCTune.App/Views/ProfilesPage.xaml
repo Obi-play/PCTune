@@ -64,7 +64,7 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <TextBlock TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,4" Foreground="{StaticResource Text2Brush}">
-                                                    <Run Text="›" Foreground="{StaticResource PurpleGlowBrush}" FontWeight="Bold" /> <Run Text="{Binding Mode=OneWay}" />
+                                                    <Run Text="›" Foreground="{StaticResource AccentTextBrush}" FontWeight="Bold" /> <Run Text="{Binding Mode=OneWay}" />
                                                 </TextBlock>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>

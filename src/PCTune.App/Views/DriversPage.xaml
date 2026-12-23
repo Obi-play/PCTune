@@ -12,7 +12,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Status, TargetNullValue=Listo}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
                     <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CreateRestorePoint}" Margin="12,0,0,0">
                         <TextBlock Text="Punto de restauración antes de cada cambio" />
                     </CheckBox>
@@ -25,7 +25,8 @@
             <TabItem Header="Drivers instalados">
                 <DockPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
-                        <TextBox Width="340" Text="{Binding DriverFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Buscar por dispositivo, clase, proveedor, fabricante, INF o ID" />
+                        <TextBlock Text="Buscar" Foreground="{StaticResource Text2Brush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBox Width="340" Text="{Binding DriverFilter, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Buscar drivers" ToolTip="Buscar por dispositivo, clase, proveedor, fabricante, INF o ID" />
                         <CheckBox Style="{StaticResource ToggleSwitch}" Content="Solo sin firma" IsChecked="{Binding OnlyUnsigned}" Margin="16,0,0,0" />
                     </StackPanel>
                     <Border Style="{StaticResource Card}" Margin="0,0,14,0" Padding="8">

@@ -46,7 +46,7 @@ public sealed class DriversViewModel : INotifyPropertyChanged
     private readonly Action _historyChanged;
     private readonly ProfileApplier _applier = new(new PipeServiceGateway(), new ChangeJournal(ChangeJournal.UserPath));
     private List<PackageRow> _allPackages = [];
-    private string _status = "";
+    private string _status = "Esperando al escaneo de hardware…";
     private string _wuStatus = "Pulsa «Buscar» para consultar Windows Update.";
     private bool _isBusy;
     private bool _showAll;

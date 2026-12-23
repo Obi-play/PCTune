@@ -228,7 +228,7 @@
     <Style TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
         <Setter Property="Background" Value="{StaticResource PanelRaisedBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ControlBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="14,7" />
         <Setter Property="FontSize" Value="13" />
@@ -248,7 +248,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#262C3C" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#3A4256" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#8891A2" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#1A1F2C" />
@@ -466,7 +466,7 @@
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
                         <Grid Width="42" Height="22" VerticalAlignment="Center">
-                            <Border x:Name="Track" CornerRadius="11" Background="#232838" BorderBrush="#4A5266" BorderThickness="1" />
+                            <Border x:Name="Track" CornerRadius="11" Background="#232838" BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="1" />
                             <Border x:Name="TrackOn" CornerRadius="11" Background="{StaticResource PrimaryGradient}" Opacity="0" />
                             <Ellipse x:Name="Knob" Width="14" Height="14" HorizontalAlignment="Left" Margin="4,0,0,0" Fill="#A1A8B8">
                                 <Ellipse.RenderTransform><TranslateTransform X="0" /></Ellipse.RenderTransform>
@@ -499,7 +499,7 @@
                             </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Track" Property="BorderBrush" Value="#7C6BA8" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="#9D86E8" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource PurpleBrush}" />

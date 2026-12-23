@@ -61,10 +61,11 @@ public sealed class OptimizationItem(OptimizationDef def) : INotifyPropertyChang
     public bool CanToggle => _unavailable is null && Detected is not null && (def.OffTarget is not null || Detected != true || Requested != Detected);
     public string? AppliedNote => _appliedNote;
 
-    /// <summary>on | off | pending | reboot | error | unavailable.</summary>
+    /// <summary>reading | on | off | pending | reboot | error | unavailable.</summary>
     public string State =>
         _unavailable is not null ? "unavailable"
         : _error is not null ? "error"
+        : Detected is null ? "reading"
         : IsPending ? "pending"
         : _rebootPending ? "reboot"
         : Detected == true ? "on" : "off";
@@ -73,6 +74,7 @@ public sealed class OptimizationItem(OptimizationDef def) : INotifyPropertyChang
     {
         "unavailable" => "NO DISPONIBLE",
         "error" => "ERROR",
+        "reading" => "LEYENDO",
         "pending" => Requested ? "SE ACTIVARÁ" : "SE DESACTIVARÁ",
         "reboot" => "PENDIENTE DE REINICIO",
         "on" => "ACTIVADO",
@@ -92,6 +94,7 @@ public sealed class OptimizationItem(OptimizationDef def) : INotifyPropertyChang
     {
         "unavailable" => "\uE733",
         "error" => "\uEA39",
+        "reading" => "\uE895",
         "pending" => "\uE9E9",
         "reboot" => "\uE777",
         "on" => "\uE73E",
@@ -102,10 +105,11 @@ public sealed class OptimizationItem(OptimizationDef def) : INotifyPropertyChang
     {
         "unavailable" => _unavailable!,
         "error" => _error!,
+        "reading" => "Consultando el estado real en Windows…",
         "pending" => "Cambio solicitado: se aplicará al pulsar «Aplicar cambios marcados».",
         "reboot" => "Reinicia Windows para completar el cambio.",
         "on" => _appliedNote ?? "Configuración aplicada correctamente.",
-        _ => def.OffTarget is null && Detected == false ? "Esta configuración no está aplicada." : "Esta configuración no está aplicada.",
+        _ => "Esta configuración no está aplicada.",
     };
 
     public string? UndoHint => def.OffTarget is null && Detected == true && !IsPending

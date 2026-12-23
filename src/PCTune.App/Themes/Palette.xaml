@@ -27,7 +27,9 @@
     <!-- Texto -->
     <Color x:Key="TextColor">#F4F6FC</Color>
     <Color x:Key="Text2Color">#A1A8B8</Color>
-    <Color x:Key="Text3Color">#626B7C</Color>
+    <!-- Terciario: 5,1:1 sobre tarjetas (WCAG AA). El gris de deshabilitado solo para controles inactivos. -->
+    <Color x:Key="Text3Color">#8891A2</Color>
+    <Color x:Key="DisabledColor">#626B7C</Color>
 
     <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}" />
     <SolidColorBrush x:Key="Bg2Brush" Color="{StaticResource Bg2Color}" />
@@ -57,6 +59,11 @@
     <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}" />
     <SolidColorBrush x:Key="Text2Brush" Color="{StaticResource Text2Color}" />
     <SolidColorBrush x:Key="Text3Brush" Color="{StaticResource Text3Color}" />
+    <SolidColorBrush x:Key="DisabledBrush" Color="{StaticResource DisabledColor}" />
+    <!-- Morado legible como texto (6,2:1 sobre tarjetas); PurpleGlow queda para iconos (4,1:1, mínimo 3:1) -->
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#B48CF8" />
+    <!-- Borde de controles (botones, interruptores): 3,1:1 sobre las tarjetas -->
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="#646D82" />
 
     <!-- Degradados (solo en elementos destacados) -->
     <LinearGradientBrush x:Key="BrandGradient" StartPoint="0,0" EndPoint="1,0">
@@ -74,7 +81,7 @@
         <GradientStop Color="#4F46E5" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="PrimaryGradientHover" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#8B5CF6" Offset="0" />
+        <GradientStop Color="#8150F2" Offset="0" />
         <GradientStop Color="#5B5BF0" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="SelectedNavGradient" StartPoint="0,0" EndPoint="1,0">
